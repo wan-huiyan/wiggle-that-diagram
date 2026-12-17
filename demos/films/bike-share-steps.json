@@ -1,0 +1,9 @@
+{"steps": [
+ {"t": 0, "label": "Every station dock is full"},
+ {"t": 12.8, "label": "A rider takes the orange bike"},
+ {"t": 20.1, "label": "It rides to the offices", "still": 23.6},
+ {"t": 26.9, "label": "All morning, bikes leave"},
+ {"t": 35.7, "label": "40 of 60 docks are empty"},
+ {"t": 44.2, "label": "A rider finds no bike"},
+ {"t": 51.5, "label": "Bikes ride one way"}
+]}

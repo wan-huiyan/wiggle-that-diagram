@@ -19,7 +19,10 @@ const code = [...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)].map(m =>
 }).join('\n;\n');
 let variants = opt('--variants', null);
 const unesc = s => s.replace(/&lt;/g, '<').replace(/&amp;/g, '&');
-const texts = svg => [...svg.matchAll(/<text\b([^>]*)>([^<]*)<\/text>/g)].filter(m => !/opacity="0(\.0+)?"/.test(m[1])).map(m => unesc(m[2]));
+// text marked data-texture="1" is a deliberate texture (a wall of 84 quotes to pause on, not to read at play speed):
+// it is skipped here, and the count of skipped texts is printed so the opt-out is never silent
+let TEXTURE = 0;
+const texts = svg => [...svg.matchAll(/<text\b([^>]*)>([^<]*)<\/text>/g)].filter(m => !/opacity="0(\.0+)?"/.test(m[1])).filter(m => !/data-texture="1"/.test(m[1]) || (TEXTURE++, false)).map(m => unesc(m[2]));
 function run(v) {
   const warn = [];
   const f = new Function('location', 'document', 'window', code + '\n;return {SH, renderFrame, FILM};');
@@ -50,6 +53,7 @@ function run(v) {
   const out = path.join(outDir, 'beats.' + v + '.json');
   fs.writeFileSync(out, JSON.stringify({ [path.basename(page, '.html') + '-' + v]: { title: v, beats } }, null, 1));
   console.log('wrote', out, beats.length, 'shots,', beats.reduce((a, b) => a + b.dur, 0).toFixed(1), 's');
+  if (TEXTURE) console.log('  skipped ' + TEXTURE + ' texture text samples (data-texture="1"): not counted as words to read'); TEXTURE = 0;
   if (warn.length) { console.log('  advisories (' + v + '): fine when the words read as one group, e.g. the rows of one list arriving together; not when each needs its own read'); warn.forEach(w => console.log('  - ' + w)); }
 }
 if (!variants) { // find the cuts the film defines: STR keys if present, else 'public'

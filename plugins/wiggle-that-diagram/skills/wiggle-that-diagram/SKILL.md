@@ -4,7 +4,7 @@ description: "Use when someone asks to animate an illustration in an HTML slide 
 metadata:
   author: "Huiyan Wan, built with Claude (Anthropic)"
   license: "MIT"
-  version: "1.7.0"
+  version: "1.8.0"
   created: "2026-11-05"
   base_skill: "huashu-art-motion 1.2.0"
 ---
@@ -169,7 +169,12 @@ uv run --with playwright --with pillow python <skill>/scripts/style-d/render.py 
 node <skill>/scripts/style-d/film_beats.js film.html             # beats.<cut>.json from what is drawn, + advisories
 python3 <skill>/scripts/style-d/fit_durs.py beats.public.json    # paste into DURS, then pace_check.py: ALL OK
 uv run --with playwright python <skill>/scripts/style-d/render.py film.html --video film.mp4 --variant public
+python3 <skill>/scripts/style-d/film_player.py film.mp4 steps.json --out film-player.html   # only when the film goes in a deck or page
 ```
+
+**In a deck or a page, put the film in the player, not a bare `<video>`.** Hover or drag on its progress bar and a picture
+of that step appears above the pointer with its time and name, so the viewer sees where they will land before letting go;
+beside it, a picture list of the steps to jump from. `references/long-film.md`, "A film people can search".
 
 ## Host side: all nine in one slide with a switcher (`scripts/deck/`)
 
@@ -289,6 +294,7 @@ switcher page playing all six films in real Chrome at 1280 and 390 px.
 | `style-c/shell.html`, `shell.css`, `head.js`, `tail.js`, `build.py`, `test_contract.py`, `camdbg.py`, `widthcheck.py` | Style C runtime, builder (`--css` theme), contract + timing test, camera and width checks |
 | `style-c/gif.py` | GIF of one beat (or a PNG still) from a built style C film, by seeking in real Chrome |
 | `style-d/kit.js`, `film_skeleton.html`, `new_film.py`, `render.py`, `film_beats.js`, `fit_durs.py`, `fonts/` | Style D: the shape kit and film plumbing, a plumbing-only start, stills / per-shot sheet with a cut-label check / MP4 renderer (stops if the font is missing), word count from the drawn SVG, durations that pass the reading rule, Outfit (OFL) |
+| `style-d/film_player.py`, `test_film_player.py` | One self-contained player from `film.mp4` + `steps.json`: picture preview on hover and drag, numbered ticks, picture list of steps, embed contract; and its browser test (21 checks, run on the bike-share demo film) |
 | `examples/loop-promo/film.html` | Style D worked example: a 2-minute promo, 16 shots, public cut only |
 | `examples/pizza/`, `examples/expenses/` | Two neutral films in all three styles to start from: `beats.json`, `style-a/` (scene, eras, meta), `style-b/` (board, eras), `style-c/` (SVG, timeline, theme where used) |
 | `deck/embed_anims.py`, `howtest.py`, `howtest2.py` | Host side: embed all films + switcher slide + zoom-to-fit into a stacked-slide deck; tests (labels and anchor ids are the worked deck's, change first) |
@@ -326,6 +332,10 @@ example").
 
 ## Changelog
 
+- **1.8.0** (2026-12-17): a player for a finished film (`film_player.py`): a picture of the step appears while you hover
+  or drag on the progress bar, plus a picture list of steps. Taken from a film of over three minutes inside a client deck. Also
+  three traps for `long-film.md` (an ending that states the problem, model numbers drawn like real people, keyframes
+  for a film with a seek bar), and `data-texture="1"` in `film_beats.js` for text that is a texture, not words to read.
 - **1.7.0** (2026-11-26): lessons from building the two README demo films (five review rounds each). Step 1b gains
   two checks: every caption is true of the picture while it shows, and the things the film moves add up across shots,
   enforced by a self-check in the film. Claim only what the numbers measure, give a headline figure one comparison,

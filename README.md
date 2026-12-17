@@ -108,6 +108,15 @@ as the worked example in `examples/loop-promo/`. The two data films at the top a
 - **Checks before the long render:** `render.py --per-shot` makes a contact sheet of every shot and lists any label
   the frame edge cuts. A data film carries its own sums and refuses to render when the drawn counts do not add up.
 
+### 🔎 A player that shows you where you'll land
+
+<p align="center"><a href="https://wan-huiyan.github.io/wiggle-that-diagram/bike-share-player.html"><img src="demos/films/film-player.gif" width="100%" alt="The bike-share film in its player. The pointer moves along the progress bar and a small picture of each step appears above it with the time and the step's name. Then the handle is dragged to 0:48, 'A rider finds no bike', and a click in the list of steps beside the film jumps to 'All morning, bikes leave'."/></a><br/><sub>Hover to look, drag to move, or pick a step from the list · <a href="https://wan-huiyan.github.io/wiggle-that-diagram/bike-share-player.html"><b>try it live</b></a></sub></p>
+
+People replay a film in parts, and a plain progress bar gives no clue what is where. `film_player.py` turns the MP4 and
+a short list of steps into one HTML file for a slide deck or a page: the picture, time and name of each step appear
+while you hover or drag, and letting go carries on playing. It works on a phone, starts paused inside a deck, and an
+arrow key on the bar moves the film, not your slide.
+
 Start with `python3 scripts/style-d/new_film.py <folder>`; the method is in
 [`references/long-film.md`](plugins/wiggle-that-diagram/skills/wiggle-that-diagram/references/long-film.md).
 
