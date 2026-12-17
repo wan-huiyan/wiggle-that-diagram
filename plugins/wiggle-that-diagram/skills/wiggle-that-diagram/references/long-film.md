@@ -261,6 +261,32 @@ step 9 and the section "A film about someone's data, shown in public"; it is sum
      the data. The owner accepted four and kept the ending: a stand-in's verdict is advice, the owner rules.
    → Check: a review file exists per lens, with fixed and not-fixed lists, and every not-fixed item has a reason.
 
+## A film people can search: the player with a picture preview
+
+A film over a minute inside a deck or page gets replayed in parts ("go back to the bit where…"). A bare `<video>` bar gives
+no clue what is where. `scripts/style-d/film_player.py` builds a player that does:
+
+1. **A picture while you hover or drag.** Above the pointer: the step's picture, the time and the step's name. Hovering
+   only looks; dragging pauses the film and moves it too, and letting go carries on if it was playing. The picture is ready at once,
+   even when the film itself is slow to draw the new place.
+2. **Numbered ticks** under the bar and **a picture list of the steps** beside it, with the same numbers. The current
+   step is marked in the list.
+
+**Write `steps.json` by what the viewer sees, not by shot.** Merge shots that belong to one thought (the film this came from has 17
+shots and 12 steps). `t` is the shot's start (add up `DURS`); `label` is a few words; `still` is the frame where that
+step's point is fully drawn. The default, 0.7 s before the step ends, is usually right. Look at every picture in the
+list: a half-drawn one is worse than none. After the film's timing changes, `t` and `still` both move, so rebuild.
+
+→ Check: `uv run --with playwright python test_film_player.py film-player.html --shot out.png` passes, then look at the two
+screenshots. What it catches, each a way this can look fine and be broken:
+- the preview drifts from the handle, because a round handle stops half its width short of each end of the bar, or
+  because the deck scales its slides (measure the bar on screen, not in CSS pixels);
+- the preview is cut off at the film's edges;
+- an arrow key or a drag on the bar also turns the slide.
+
+Size: the film is inlined, so the file is about 1.4 times the MP4. Drop it in a deck as any other embed
+(`references/embed-contract.md`; over its 900 KB budget, as any film is). It starts paused and waits for `anim-play`.
+
 ## Real lines: a cut with a real client's words, and a public cut
 
 - One file, two string sets: `STR.public` (generic lines; any invented figure labelled "example") and
@@ -316,6 +342,9 @@ has rules a promo does not. All of them came from the second build's reviews.
 | A count-up mid-shot | a reviewer reads the counts on a frame caught mid-climb as the result (they did not even add up to the list's total) | hold the final counts at least 2 s before the cut; say in the notes that the climb is animation |
 | A counter shows a value before anything has landed | a paused frame or thumbnail shows "+2%" on the branch that rose 18% | keep the number hidden until the first unit lands, then count in step with the units, never ahead of them |
 | The ending repeats an earlier frame | the last shot is shot 5's picture with a new caption; it ends like a slide | make the end a reveal (pull back from the last close-up to the whole picture) or cut it and end on the close-up |
+| The ending states the problem | a film that explains a method and closes on "a big number can just mean a busy path" leaves the viewer thinking the method can't be trusted | show the fix last: what to read instead, and that it holds up against what really happened |
+| Model numbers drawn like real people | box widths were the model's shares, a few points off the real counts, but viewers read them as real people | label them "in the model" on the picture, and give the real share beside them once |
+| A film inside a deck, with a seek slider | a keyframe every second made jumps exact and doubled the file | encode with `-g 120` and `-force_key_frames` at the shot starts only; jumps to a shot stay exact |
 | A label sits in the row of figures | "closed in June" under one building, level with "+18% / +11% / +2%", reads as a fourth figure | put such labels on the thing they describe, away from the row of numbers |
 | Text size assumed, not measured | the header and disclaimer came out at about 20 px at 1080p | measure font size × screen scale on every text element at several times per shot; keep everything at or above the 26 px floor, header and disclaimer included |
 | The hero's label changes | a longer label overflows the hull in some shots only | make the shape grow to fit its label, and re-check the end still of every shot after any label change |

@@ -24,6 +24,14 @@ uv run --with playwright --with pillow python $K/style-d/render.py bike-share.ht
 The MP4s here are re-encoded for the web (`ffmpeg -crf 28 -movflags +faststart`). Each film throws at load time if
 its drawn counts do not add up (bikes leaving must equal free office docks; lit spines must equal the figure).
 
+`final/bike-share-player.html` is the bike-share film in the player with picture previews (`films/film-player.gif`
+shows it in use). Rebuild and test it from `films/`:
+
+```bash
+python3 $K/style-d/film_player.py bike-share.mp4 bike-share-steps.json --css player-theme.css --title "Why the station docks run empty by 9:00" --out ../final/bike-share-player.html
+uv run --with playwright python $K/style-d/test_film_player.py ../final/bike-share-player.html
+```
+
 ## Loops
 
 Two made-up examples for the [`wiggle-that-diagram`](../plugins/wiggle-that-diagram/skills/wiggle-that-diagram/SKILL.md)
