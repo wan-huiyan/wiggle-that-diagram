@@ -166,7 +166,7 @@ Start with `python3 scripts/style-d/new_film.py <folder>`; the method is in
 bash scripts/check.sh
 ```
 
-Runs on every push to `main` and every pull request (the **tests** badge above), 16 checks: every shipped script parses (JavaScript,
+Runs on every push to `main` and every pull request (the **tests** badge above), 17 checks: every shipped script parses (JavaScript,
 Python, bash), the pacing checker passes on the example caption scripts and fails on rushed ones, the live style
 rebuilds `demos/final/pizza.html`, `expenses.html` and `library-hold.html` byte for byte, `--gsap` builds a page with
 no links to the web, the long-film example passes the pacing check on the words it actually draws, and the version
