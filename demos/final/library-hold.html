@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How a library hold works</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>:root{--ink:#f3f1ea;--muted:#a8b0c0;--line:#2a3346;--gold:#e9b949;--teal:#5cc8d6;--green:#5fd08a;--amber:#f0b24a;--red:#f07a6e;--card:#1a2233;--panel:#121826;--cap-ink:#e6e8ee;--on-gold:#1a1405}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--panel)}
+body{color:var(--ink);font:16px/1.45 "Outfit",-apple-system,"Segoe UI",sans-serif;overflow:hidden;-webkit-text-size-adjust:100%}
+.anim{background:var(--panel)}
+.stage{background:var(--panel)}
+.scene{display:block;width:100%;height:auto;aspect-ratio:16/9}
+.scene text{font-family:"Outfit",sans-serif;fill:var(--ink)}
+.scene .t12{font-size:12px}.scene .t13{font-size:13px}.scene .t14{font-size:14px}.scene .t15{font-size:15px}.scene .b{font-weight:600}
+.scene .m,.scene .m text{fill:var(--muted)}
+.scene .fc{fill:var(--card)}.scene .fp{fill:var(--panel)}.scene .sl{stroke:var(--line);stroke-width:1.5}
+.scene .dk{fill:var(--on-gold)}
+.cap{display:grid;padding:14px 16px 12px;border-top:1px solid var(--line)}
+.cap p{grid-area:1/1;margin:0;display:flex;gap:12px;align-items:flex-start;font-size:clamp(16px,calc(11px + .75vw),19px);line-height:1.45;color:var(--cap-ink);visibility:hidden;opacity:0;transition:opacity .45s}
+.cap p.on{visibility:visible;opacity:1}
+.cap .n{flex:none;width:1.6em;height:1.6em;border-radius:50%;background:var(--gold);color:var(--on-gold);font-weight:700;font-size:.82em;display:grid;place-items:center;margin-top:.14em}
+.rail{display:flex;border-top:1px solid var(--line)}
+.pp{flex:none;width:52px;min-height:48px;border:0;border-right:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;display:grid;place-items:center}
+.pp svg{width:14px;height:14px;fill:currentColor}
+.steps{flex:1;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;list-style:none;margin:0;padding:0}
+.steps button{position:relative;width:100%;height:100%;min-height:48px;border:0;background:transparent;cursor:pointer;padding:8px 10px;font:500 14px/1.25 "Outfit",sans-serif;color:var(--muted);text-align:left;display:flex;gap:8px;align-items:center}
+.steps b{flex:none;width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--line);display:grid;place-items:center;font-size:12px;font-weight:600}
+.steps i{position:absolute;left:0;top:-1px;height:3px;width:calc(var(--p,0)*100%);background:var(--gold)}
+.steps button[aria-current=step]{color:var(--ink)}
+.steps button[aria-current=step] b{background:var(--gold);color:var(--on-gold);box-shadow:none}
+.steps button.done b{box-shadow:inset 0 0 0 1.5px var(--gold);color:var(--gold)}
+.steps button:focus-visible,.pp:focus-visible{outline:2px solid var(--teal);outline-offset:-3px}
+@media (max-width:820px){.steps .lab{display:none}.steps button{justify-content:center;padding:8px 2px}}
+.rm .cap{display:block}
+.rm .cap p{visibility:visible;opacity:.6;margin:0 0 10px;transition:none}
+.rm .cap p.on{opacity:1}
+.rm .cap p:last-child{margin-bottom:0}
+/* Paper-and-green theme for the library-hold demo: redefines style C's :root tokens. */
+:root{--ink:#23332c;--muted:#5d6f66;--line:#d9e2da;--gold:#e3a93f;--teal:#2f7f6f;--green:#3f8f5e;--amber:#e3a93f;--red:#c8553d;--card:#fffdf8;--panel:#f7f5ee;--cap-ink:#23332c;--on-gold:#2b1d05}
+</style>
+</head>
+<body>
+<div class="anim" id="anim">
+<div class="stage"><svg id="scene" class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-label="A phone, a library shelf, a van and a branch desk along one road">
+<g id="world">
+<rect x="-800" y="660" width="4200" height="500" fill="#e6ebe1"/>
+<rect x="-800" y="668" width="4200" height="44" fill="#cfd6cc"/>
+<path d="M-800 690H3400" stroke="#fffdf8" stroke-width="4" stroke-dasharray="20 18"/>
+<!-- the phone -->
+<text data-b="1" x="190" y="232" text-anchor="middle" font-size="30" font-weight="600">Priya's phone</text>
+<rect x="90" y="260" width="200" height="380" rx="32" fill="#23332c"/>
+<rect x="104" y="296" width="172" height="308" rx="14" fill="#fffdf8"/>
+<rect x="160" y="274" width="60" height="8" rx="4" fill="#5d6f66"/>
+<g transform="translate(190 390)"><rect x="-34" y="-48" width="68" height="96" rx="6" fill="#c8553d"/><path d="M-20-48V48" stroke="#fffdf8" stroke-width="4"/></g>
+<g transform="translate(190 500)"><g id="btn"><rect x="-58" y="-24" width="116" height="48" rx="24" fill="#2f7f6f"/><path d="M-14 0H14M0-14V14" stroke="#fffdf8" stroke-width="6" stroke-linecap="round"/></g></g>
+<g transform="translate(190 566)"><g id="placed"><text data-b="1" text-anchor="middle" font-size="26" font-weight="700" style="fill:#2f7f6f">Hold placed</text></g></g>
+<g transform="translate(280 0)">
+<!-- the shelf at Hill Street -->
+<text data-b="2" x="620" y="232" text-anchor="middle" font-size="30" font-weight="600">Hill Street shelf</text>
+<rect x="480" y="260" width="280" height="400" rx="12" fill="#fffdf8" stroke="#23332c" stroke-width="5"/>
+<path d="M480 392H760M480 524H760" stroke="#23332c" stroke-width="5"/>
+<g fill="#9db4a8">
+<rect x="500" y="290" width="30" height="100"/><rect x="536" y="304" width="24" height="86"/><rect x="566" y="296" width="34" height="94"/><rect x="640" y="300" width="28" height="90"/><rect x="674" y="288" width="24" height="102"/>
+<rect x="500" y="428" width="24" height="94"/><rect x="530" y="420" width="34" height="102"/><rect x="654" y="432" width="30" height="90"/><rect x="690" y="424" width="26" height="98"/>
+<rect x="500" y="560" width="34" height="94"/><rect x="540" y="570" width="24" height="84"/><rect x="600" y="556" width="30" height="98"/><rect x="636" y="564" width="28" height="90"/><rect x="700" y="558" width="30" height="96"/>
+</g>
+<rect id="ring" x="588" y="416" width="52" height="108" rx="8" fill="none" stroke="#e3a93f" stroke-width="8" style="opacity:0"/>
+<g transform="translate(620 604)"><g id="pick"><rect x="-108" y="-28" width="216" height="52" rx="26" fill="#e3a93f"/><text data-b="2" y="8" text-anchor="middle" font-size="26" font-weight="700" style="fill:#2b1d05">On pick list</text></g></g>
+</g>
+<!-- the van -->
+<g id="van">
+<g transform="translate(1360 560)">
+<path d="M0 0H190V100H0Z" fill="#2f7f6f"/><path d="M190 26H246L272 62V100H190Z" fill="#2f7f6f"/><path d="M204 38H238L255 62H204Z" fill="#fffdf8"/>
+<text data-b="3" x="95" y="62" text-anchor="middle" font-size="34" font-weight="700" style="fill:#fffdf8">Van</text>
+<circle cx="50" cy="104" r="24" fill="#23332c"/><circle cx="220" cy="104" r="24" fill="#23332c"/><circle cx="50" cy="104" r="9" fill="#cfd6cc"/><circle cx="220" cy="104" r="9" fill="#cfd6cc"/>
+</g>
+</g>
+<g transform="translate(870 0)">
+<!-- Elm branch -->
+<text data-b="4" x="1430" y="232" text-anchor="middle" font-size="30" font-weight="600">Elm branch</text>
+<path d="M1290 340L1430 262L1570 340Z" fill="#c8553d"/>
+<rect x="1310" y="340" width="240" height="320" fill="#fffdf8" stroke="#23332c" stroke-width="5"/>
+<rect x="1336" y="560" width="188" height="100" fill="#9db4a8"/>
+<path d="M1326 560H1534" stroke="#23332c" stroke-width="8" stroke-linecap="round"/>
+<g transform="translate(1430 414)"><g id="ready"><rect x="-108" y="-30" width="216" height="56" rx="28" fill="#2f7f6f"/><text data-b="4" y="8" text-anchor="middle" font-size="22" font-weight="700" style="fill:#fffdf8">Ready to collect</text></g></g>
+</g>
+<!-- the book that travels: drawn last so it passes in front of everything -->
+<g id="book" style="opacity:0"><g transform="translate(894 470)"><rect x="-22" y="-48" width="44" height="96" rx="5" fill="#c8553d" stroke="#23332c" stroke-width="3"/><path d="M-10-48V48" stroke="#fffdf8" stroke-width="3"/></g></g>
+</g>
+</svg></div>
+<div class="cap" id="cap"></div>
+<div class="rail"><button class="pp" id="pp" type="button" aria-label="Play animation"></button><ol class="steps" id="steps" aria-label="Steps"></ol></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+(function(){"use strict";
+var D=document,svg=D.getElementById("scene"),root=D.getElementById("anim");
+var $=function(s){return svg.querySelector(s)},$$=function(s){return svg.querySelectorAll(s)};
+var RED="#f07a6e",GRN="#5fd08a",AMB="#f0b24a",GOLD="#e9b949",TEAL="#5cc8d6";
+var BEATS=[{"t": "Priya asks", "say": "Priya places a hold on a book from her phone. Her own branch has no copy.", "d": 8.0, "still": 7.4}, {"t": "A copy is found", "say": "The catalogue finds a copy on the shelf at Hill Street and lists it for the morning.", "d": 9.0, "still": 8.4}, {"t": "The van takes it", "say": "A librarian pulls the book, and the next van carries it to Priya's branch.", "d": 8.0, "still": 7.4}, {"t": "Priya collects", "say": "Priya gets a message at Elm branch. The book waits seven days for her.", "d": 9.0, "still": 7.6}],TELL=3;
+var B=[],END=0;BEATS.forEach(function(b){B.push(END);END+=b.d});var TAIL=.6;
+var embedded=window.parent!==window;
+var reduce=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
+/* captions + step rail */
+var cap=D.getElementById("cap"),stepsEl=D.getElementById("steps"),pp=D.getElementById("pp"),caps=[],btns=[];
+BEATS.forEach(function(b,i){
+var p=D.createElement("p");p.innerHTML='<span class="n">'+(i+1)+'</span><span></span>';p.lastChild.textContent=b.say;cap.appendChild(p);caps.push(p);
+var li=D.createElement("li"),bt=D.createElement("button");bt.type="button";bt.setAttribute("aria-label","Step "+(i+1)+": "+b.t);
+bt.innerHTML='<i></i><b>'+(i+1)+'</b><span class="lab"></span>';bt.querySelector(".lab").textContent=b.t;li.appendChild(bt);stepsEl.appendChild(li);btns.push(bt);
+});
+/* height for the deck: the figure's own height, so it can shrink as well as grow */
+var lastH=0;
+function postH(){if(!embedded)return;var h=Math.ceil(root.getBoundingClientRect().height);if(h&&h!==lastH){lastH=h;parent.postMessage({type:"anim-height",h:h},"*")}}
+if(window.ResizeObserver)new ResizeObserver(postH).observe(root);
+window.addEventListener("resize",postH);window.addEventListener("load",postH);
+if(reduce)root.classList.add("rm");
+function mark(k){caps.forEach(function(p,i){p.classList.toggle("on",i===k)});btns.forEach(function(b,i){if(i===k)b.setAttribute("aria-current","step");else b.removeAttribute("aria-current");b.classList.toggle("done",i<k)})}
+if(!window.gsap){root.classList.add("rm");mark(TELL);pp.hidden=true;postH();return}
+/* virtual camera: frames are "must be visible" rects [cx,cy,w,h], fitted to the picture's aspect */
+var cam={s:0},FR={},ORDER=[],mode="",box=svg.parentNode;
+function layout(){var w=box.clientWidth;return w<560?"p":w<820?"m":"w"}
+function frame(i){var f=FR[ORDER[Math.max(0,Math.min(ORDER.length-1,i))]];return mode==="w"?f.w:(f.t||f.w)}
+function applyCam(){
+if(!box.clientWidth||!ORDER.length)return;
+var m=layout();if(m!==mode){mode=m;svg.style.aspectRatio=m==="p"?"4/5":m==="m"?"4/3":"16/9"}
+var i=Math.floor(cam.s),f=cam.s-i,a=frame(i),b=frame(i+1),L=Math.log,r=m==="p"?.8:m==="m"?4/3:16/9;
+/* fit each frame to the aspect first, then interpolate one width in log space: no kink mid-move */
+var wa=Math.max(a[2],a[3]*r),wb=Math.max(b[2],b[3]*r);
+var cx=a[0]+(b[0]-a[0])*f,cy=a[1]+(b[1]-a[1])*f,w=Math.exp(L(wa)+(L(wb)-L(wa))*f),h=w/r;
+svg.setAttribute("viewBox",(cx-w/2).toFixed(1)+" "+(cy-h/2).toFixed(1)+" "+w.toFixed(1)+" "+h.toFixed(1));
+}
+var tl=gsap.timeline({paused:true,repeat:-1,onUpdate:tick});
+/* R = reveal; every text reveal is logged so the test page can check the 2.5 s spacing */
+var REV=[];
+function words(list){var n=0;[].forEach.call(list,function(el){var ts=el.tagName==="text"?[el]:[].slice.call(el.querySelectorAll("text")),own=el.closest(".why");
+ts.forEach(function(t){if(!own&&t.closest(".why"))return;n+=t.textContent.split(/\s+/).filter(function(x){return /[A-Za-z0-9]/.test(x)}).length})});return n}
+function els(s){return typeof s==="string"?$$(s):(s.length!=null?s:[s])}
+function R(s,b,off,o){o=o||{};var e=els(s),st=o.stagger||0,f0={opacity:0},f1={opacity:1,duration:o.dur||.6,ease:o.ease||"power2.out",stagger:st};
+if(o.x!=null){f0.x=o.x;f1.x=0}else{f0.y=o.y==null?8:o.y;f1.y=0}
+if(o.scale){f0.scale=o.scale;f1.scale=1;f0.transformOrigin=f1.transformOrigin="50% 50%"}
+tl.fromTo(e,f0,f1,B[b]+off);REV.push({b:b,t:off,last:off+st*(e.length-1),w:words(e),s:String(s)})}
+function camTo(i,b,off,dur,ease){tl.to(cam,{s:i,duration:dur||1.8,ease:ease||"sine.inOut"},B[b]+off)}
+function T(b,off){return B[b]+off}
+function draw(s,b,off,dur){var p=$(s),l=p.getTotalLength();tl.fromTo(p,{strokeDasharray:l,strokeDashoffset:l},{strokeDashoffset:0,duration:dur||1,ease:"power1.inOut"},B[b]+off)}
+/* library hold: one book goes from a shelf to the reader's branch. Beats are 0-based here (B[0] = beat 1); data-b in the SVG is 1-based. */
+FR={
+phone: {w:[190,440,520,480],  t:[190,430,260,450]},
+shelf: {w:[900,440,520,480],  t:[900,430,330,460]},
+road:  {w:[1260,440,1000,480], t:[1510,520,520,420]},
+desk:  {w:[2265,440,520,480], t:[2300,430,320,460]}
+};
+ORDER=["phone","shelf","road","desk"];
+/* beat 1: Priya places the hold */
+tl.fromTo("#btn",{scale:1,transformOrigin:"50% 50%"},{scale:.86,duration:.2,yoyo:true,repeat:1,ease:"sine.inOut"},T(0,1.6));
+R("#placed",0,3.0,{scale:.8});
+/* beat 2: the catalogue finds the copy */
+camTo(1,1,0);
+tl.to("#book",{opacity:1,duration:.3},T(1,1.9));
+tl.fromTo("#ring",{opacity:0},{opacity:1,duration:.6},T(1,2.1));
+R("#pick",1,3.0);
+/* beat 3: the book leaves the shelf, lands on the van's roof and the van sets off */
+camTo(2,2,0);
+tl.to("#ring",{opacity:0,duration:.4},T(2,.2));
+tl.to("#book",{x:561,y:42,duration:1.8,ease:"sine.inOut"},T(2,1.6));
+tl.to(["#van","#book"],{x:"+=120",duration:3.4,ease:"sine.inOut"},T(2,3.8));
+/* beat 4: the van reaches Elm branch, the book goes to the counter, the message arrives */
+camTo(3,3,0);
+tl.to("#van",{x:480,duration:2.0,ease:"sine.inOut"},T(3,.2));
+tl.to("#book",{x:1041,duration:2.0,ease:"sine.inOut"},T(3,.2));
+tl.to("#book",{x:1406,duration:1.0,ease:"sine.inOut"},T(3,2.4));
+R("#ready",3,3.6,{y:12});
+/* loop: fade in at 0, hold the last frame, fade out over TAIL */
+tl.fromTo("#world",{opacity:0},{opacity:1,duration:.5,ease:"none"},0);
+tl.to("#world",{opacity:0,duration:TAIL,ease:"none"},END);
+var cur=-1;
+function stepAt(t){var k=0;for(var i=0;i<B.length;i++)if(t>=B[i]-1e-3)k=i;return k}
+function tick(){applyCam();var t=tl.time(),k=stepAt(t);if(k!==cur){cur=k;mark(k)}
+var p=Math.min(1,Math.max(0,(t-B[k])/BEATS[k].d));btns.forEach(function(b,i){b.style.setProperty("--p",i<k?1:i===k?p.toFixed(3):0)})}
+var playing=false,started=false;
+function icon(){pp.innerHTML=playing?'<svg viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="1" width="3.5" height="12"/><rect x="8.5" y="1" width="3.5" height="12"/></svg>':'<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1l10 6-10 6z"/></svg>';pp.setAttribute("aria-label",playing?"Pause animation":"Play animation")}
+function play(){if(!started){started=true;tl.seek(0)}playing=true;tl.play();icon()}
+function pause(){playing=false;tl.pause();icon()}
+function still(i){tl.pause();tl.seek(B[i]+BEATS[i].still);tick()}
+function show(i){started=true;playing=false;still(i);icon()}
+pp.addEventListener("click",function(){playing?pause():play()});
+btns.forEach(function(bt,i){bt.addEventListener("click",function(){if(playing){tl.seek(B[i]);tick()}else show(i)})});
+window.addEventListener("message",function(e){if(e.source!==window.parent)return;var d=e.data;if(!d||typeof d!=="object")return;
+if(d.type==="anim-play"){if(!reduce&&!playing)play()}else if(d.type==="anim-pause"){if(playing)pause()}});
+window.__anim={time:function(){return tl.time()},playing:function(){return playing},seek:function(t){pause();started=true;tl.seek(t);tick()},B:B,END:END,TAIL:TAIL,REV:REV,beats:BEATS,tell:TELL,cam:function(){return svg.getAttribute("viewBox")}};
+var ready=false;
+function start(){ready=true;applyCam();if(playing){postH();return}
+if(reduce)show(TELL);else if(embedded){still(0);icon()}else play();postH()}
+if(window.ResizeObserver)new ResizeObserver(function(){applyCam();postH()}).observe(box);
+icon();applyCam();
+(D.fonts&&D.fonts.ready?D.fonts.ready:Promise.resolve()).then(start);
+})();
+</script>
+<script>
+(function(){ if (window.parent === window) return;
+var send=function(m){ parent.postMessage(m,'*'); };
+window.addEventListener('wheel',function(e){ e.preventDefault(); send({type:'deck-wheel',dy:e.deltaY,mode:e.deltaMode}); },{passive:false});
+document.addEventListener('keydown',function(e){
+var nav=['ArrowDown','ArrowUp','ArrowLeft','ArrowRight','PageDown','PageUp','Home','End',' '];
+if(nav.indexOf(e.key)<0) return;
+if(e.key===' ' && e.target.closest && e.target.closest('button')) return;
+e.preventDefault(); send({type:'deck-key',key:e.key}); });
+var y0=null,x0=null;
+window.addEventListener('touchstart',function(e){ if(e.touches.length===1){y0=e.touches[0].clientY;x0=e.touches[0].clientX;} },{passive:true});
+window.addEventListener('touchend',function(e){ if(y0===null) return; var t=e.changedTouches[0];
+send({type:'deck-swipe',dy:y0-t.clientY,dx:x0-t.clientX}); y0=null; },{passive:true});
+})();
+</script>
+</body>
+</html>

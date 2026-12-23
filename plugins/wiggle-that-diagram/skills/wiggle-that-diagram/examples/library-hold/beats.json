@@ -1,0 +1,14 @@
+{
+ "_doc": "Caption script for the proof film: examples/library-hold/diagram.svg turned into a style C loop by one agent. Every name is made up.",
+ "library-hold": {
+  "title": "How a library hold works",
+  "alt": "Animation in four steps. Priya asks for a book from her phone. The catalogue finds a copy on the shelf at Hill Street. A van takes the book to Elm branch, near Priya. Priya gets a message and collects it within seven days.",
+  "verdict": 4,
+  "beats": [
+   {"title": "Priya asks", "caption": "Priya places a hold on a book from her phone. Her own branch has no copy.", "dur": 8.0, "still": 7.4, "picture": "Priya's phone Hold placed", "reveals": [3.0]},
+   {"title": "A copy is found", "caption": "The catalogue finds a copy on the shelf at Hill Street and lists it for the morning.", "dur": 9.0, "still": 8.4, "picture": "Hill Street shelf On pick list", "reveals": [3.0]},
+   {"title": "The van takes it", "caption": "A librarian pulls the book, and the next van carries it to Priya's branch.", "dur": 8.0, "still": 7.4, "picture": "Van", "reveals": [3.0]},
+   {"title": "Priya collects", "caption": "Priya gets a message at Elm branch. The book waits seven days for her.", "dur": 9.0, "still": 7.6, "picture": "Elm branch Ready to collect", "reveals": [3.0]}
+  ]
+ }
+}
