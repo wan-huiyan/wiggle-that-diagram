@@ -6,14 +6,15 @@ writes one caption per step, draws one looping animation in a single HTML file, 
 screen too briefly to read.
 
 <table>
-<tr><th width="35%">The diagram it was given</th><th width="65%">The loop it made (<a href="https://wan-huiyan.github.io/wiggle-that-diagram/library-hold.html">open live</a>)</th></tr>
+<tr><th width="35%">The static diagram</th><th width="65%">The loop it made (<a href="https://wan-huiyan.github.io/wiggle-that-diagram/library-hold.html">open live</a>)</th></tr>
 <tr>
 <td valign="middle"><img src="demos/proof/library-hold-diagram.svg" width="100%" alt="A static slide: four boxes joined by arrows. Reader places a hold, catalogue finds a copy, van takes it to the reader's branch, reader is told and collects."/></td>
 <td valign="middle"><img src="demos/proof/library-hold.gif" width="100%" alt="The same four steps as a loop. A phone places a hold; the camera moves to a shelf where one book is ringed and put on the pick list; the book rides a van down a road; it lands on a branch counter under a Ready to collect tag. A caption under the picture changes with each step."/></td>
 </tr>
 </table>
 
-A made-up example, built by one agent from the diagram on the left: 4 steps, a 34.6 s loop, 17 KB of HTML. The check
+A made-up example. Both the diagram and the loop were made for this page, the loop by one agent: 4 steps, 34.6 s,
+17 KB of HTML. The check
 passes these captions and rejects the same ones cut to 4 s a step:
 
 ```bash
@@ -65,7 +66,7 @@ Most explainer animations are too fast to read and say too many things at once. 
 | 📖 | **Readable, not flashy** | Each step holds for at least `max(4.5 s, words/3 + 1.5 s)`, counting the caption and every newly drawn word; `pace_check.py` fails any step shorter than that |
 | 🧱 | **Your subject, not a template** | Charts are built from the scene's own objects (empty docks, gold book spines), and each idea keeps one shape for the whole film |
 | ✅ | **Checks that can fail** | A pacing gate, edge-clipping checks, films that refuse to render when their drawn counts do not add up, and reviewers who check every word against the source |
-| 🎞️ | **Fits where you need it** | A loop drops into a slide or report as one self-contained file (step rail, play/pause, reduced motion); a film renders to MP4 |
+| 🎞️ | **Fits where you need it** | A loop drops into a slide or report as one HTML file (step rail, play/pause, reduced motion); a film renders to MP4 |
 
 ## 🎞️ Gallery: two films
 

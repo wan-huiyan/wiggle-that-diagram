@@ -34,12 +34,12 @@ a{color:var(--accent)}
   <button type="button" data-demo="pizza" aria-pressed="false">Pizza order<small>5 steps</small></button>
 </div>
 <div class="pick" role="group" aria-label="Style">
-  <button type="button" data-style="whiteboard" aria-pressed="true">Whiteboard<small></small></button>
+  <button type="button" data-style="svg" aria-pressed="true">Live SVG<small></small></button>
+  <button type="button" data-style="whiteboard" aria-pressed="false">Whiteboard<small></small></button>
   <button type="button" data-style="diagram" aria-pressed="false">Diagram clip<small></small></button>
-  <button type="button" data-style="svg" aria-pressed="false">Live SVG<small></small></button>
 </div>
-<div class="frame"><iframe id="film" title="Animation" src="expenses-whiteboard.html"></iframe></div>
-<footer>Every name, number and address here is invented. Each style is one self-contained HTML file, built for an iframe in a slide deck or report.</footer>
+<div class="frame"><iframe id="film" title="Animation" src="expenses.html"></iframe></div>
+<footer>Every name, number and address here is invented. Each style is one HTML file, built for an iframe in a slide deck or report. Also: <a href="library-hold.html">a library hold, from a static diagram to one live loop</a>.</footer>
 </main>
 <script>
 (function(){
@@ -49,7 +49,7 @@ a{color:var(--accent)}
     pizza:    { title: 'how a pizza order travels',        files: { whiteboard: ['pizza-whiteboard.html', '513 KB'],    diagram: ['pizza-diagram.html', '423 KB'],    svg: ['pizza.html', '21 KB'] } }
   };
   var demoBtns = [].slice.call(document.querySelectorAll('[data-demo]')), styleBtns = [].slice.call(document.querySelectorAll('[data-style]'));
-  var demo = 'expenses', style = 'whiteboard';
+  var demo = 'expenses', style = 'svg';
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   function show(){
     demoBtns.forEach(function(x){ x.setAttribute('aria-pressed', x.getAttribute('data-demo') === demo ? 'true' : 'false'); });

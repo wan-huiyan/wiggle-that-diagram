@@ -45,6 +45,7 @@ check "pace_check.py on the expenses demo beats" "$PY" $WIG/scripts/common/pace_
 check "pace_check.py passes readable subtitles (.vtt)" "$PY" $WIG/scripts/common/pace_check.py $WIG/examples/captions/ok.vtt
 rejects() { local out; out=$("$PY" $WIG/scripts/common/pace_check.py "$1" 2>&1); [ $? -eq 1 ] && case $out in *"SOME BEATS FAIL"*) return 0;; esac; printf '%s\n' "$out"; return 1; }
 check "pace_check.py rejects rushed subtitles (.srt)" rejects $WIG/examples/captions/rushed.srt
+check "pace_check.py counts words in other alphabets (rushed Russian)" rejects $WIG/examples/captions/rushed-ru.srt
 check "pace_check.py rejects the library-hold film cut to 4 s a step" rejects $WIG/examples/library-hold/beats.rushed.json
 check "pace_check.py on the library-hold film" "$PY" $WIG/scripts/common/pace_check.py $WIG/examples/library-hold/beats.json
 # --gsap puts the caller's library and the font in the page. A stand-in library is enough here; the real

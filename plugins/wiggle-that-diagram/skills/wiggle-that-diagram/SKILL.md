@@ -1,6 +1,6 @@
 ---
 name: wiggle-that-diagram
-description: "Use when someone asks to animate an illustration in an HTML slide deck or HTML report, show how a mechanism, workflow or data flow works step by step, make an explainer animation for a slide, slow an animation down because it is too fast to read, add captions to one, check a captioned animation's reading time, or offer three animation styles to pick from. By default builds one captioned loop as a self-contained HTML file (live SVG), with one agent. On request: a diagram-clip or whiteboard style (huashu-art-motion), or style D, a 1-3 minute silent promo or explainer film rendered to MP4. Use for \"make a promo video\", \"an explainer film\", \"a video for the team\"."
+description: "Use when someone asks to animate an illustration in an HTML slide deck or HTML report, show how a mechanism, workflow or data flow works step by step, make an explainer animation for a slide, slow an animation down because it is too fast to read, add captions to one, check a captioned animation's reading time, or offer three animation styles to pick from. By default builds one captioned loop as one HTML file (live SVG), with one agent. On request: a diagram-clip or whiteboard style (huashu-art-motion), or style D, a 1-3 minute silent promo or explainer film rendered to MP4. Use for \"make a promo video\", \"an explainer film\", \"a video for the team\"."
 metadata:
   author: "Huiyan Wan, built with Claude (Anthropic)"
   license: "MIT"
@@ -67,7 +67,8 @@ captions (`beats.json`) and the film's two source files (`style-c/`). Start from
    The page loads GSAP and the Outfit font from the web. **If it has to open with no network** (a client meeting,
    a locked-down laptop), add `--gsap <path to gsap.min.js>`: the library and the font then sit inside the file
    (about 230 KB instead of 20). This skill does not ship GSAP, which has its own licence; get version 3.12.5 with
-   `npm pack gsap@3.12.5` and tell the user you fetched it.
+   `npm pack gsap@3.12.5`, then `tar -xzf gsap-3.12.5.tgz` (the file is `package/dist/gsap.min.js`); ask the user
+   before you download it.
 5. **Check before showing anyone** (needs Google Chrome):
    ```sh
    uv run --with playwright python <skill>/scripts/style-c/test_contract.py final/<film>.html --stills stills

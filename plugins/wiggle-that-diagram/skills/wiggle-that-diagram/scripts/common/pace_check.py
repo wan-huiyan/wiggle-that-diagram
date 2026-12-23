@@ -60,7 +60,7 @@ def norm(tok):
 
 
 def toks(s):
-    return [norm(x) for x in (s or "").split() if re.search(r"[A-Za-z0-9]", x)]
+    return [norm(x) for x in (s or "").split() if any(c.isalnum() for c in x)]
 
 
 def main():

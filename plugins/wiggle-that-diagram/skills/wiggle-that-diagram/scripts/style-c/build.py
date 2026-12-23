@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-# Style C builder: assembles shell.html + shell.css + head.js + src/<film>.svg + src/<film>.js + tail.js into one self-contained <film>.html per film, with a pacing gate and size budget. Inputs: beats.json, src dir.
+# Style C builder: assembles shell.html + shell.css + head.js + src/<film>.svg + src/<film>.js + tail.js into one <film>.html per film, with a pacing gate and size budget. Inputs: beats.json, src dir.
 """python3 build.py beats.json --src src --out final [--budget 40960] [--css theme.css] [--gsap gsap.min.js]
                   [--runtime <dir with shell.html, shell.css, head.js, tail.js>]
 
 Without --gsap the page loads GSAP from cdnjs and Outfit from Google Fonts, so it needs the network.
 --gsap puts your own copy of gsap.min.js (with its licence header) and the Outfit font inside the page, so it opens
 with no network. This skill does not ship GSAP: it has its own licence (https://gsap.com/standard-license), not MIT.
-Get version 3.12.5, the one this runtime is tested with:  npm pack gsap@3.12.5  (dist/gsap.min.js in the archive)
+Get version 3.12.5, the one this runtime is tested with:  npm pack gsap@3.12.5 && tar -xzf gsap-3.12.5.tgz  (package/dist/gsap.min.js)
 The budget counts the film's own code, not the library or the font.
 
 --css appends a theme file after shell.css: redefine the :root tokens there (--panel, --ink, --muted, --line, --gold, --teal,
@@ -49,7 +49,7 @@ def norm(tok):
 
 
 def toks(s):
-    return [norm(x) for x in s.split() if re.search(r"[A-Za-z0-9]", x)]
+    return [norm(x) for x in s.split() if any(c.isalnum() for c in x)]
 
 
 def picture_words(svg_text):

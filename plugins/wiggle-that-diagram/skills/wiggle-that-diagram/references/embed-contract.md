@@ -1,6 +1,6 @@
 # Embed contract: one animation file inside a slide deck or HTML report
 
-Each animation is ONE self-contained HTML file. The host page (the deck) puts the file's text into an
+Each animation is ONE HTML file. The host page (the deck) puts the file's text into an
 `<iframe srcdoc>`, so the file must work with no URL of its own and no neighbouring files. All three styles in
 the worked example passed this contract in real Chrome at 1100 px and 360 px iframe widths.
 
