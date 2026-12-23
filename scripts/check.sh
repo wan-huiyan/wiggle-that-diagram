@@ -4,7 +4,7 @@
 #   bash scripts/check.sh
 #
 # Output: PASS / FAIL + name per check, then "N checks passed" (and "K failed" when any). Exit 1 if anything FAILed.
-# Needs python3 and node. The browser contract tests (style-*/test_contract.py) need Chrome and are run by hand.
+# Needs python3 and node. The browser tests (style-*/test_contract.py, style-c/offline_check.py) need Chrome and are run by hand.
 
 set -u
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
@@ -41,6 +41,25 @@ check "bash -n style-a/make.sh" bash -n $WIG/scripts/style-a/make.sh
 check "pace_check.py on beats.example.json" "$PY" $WIG/scripts/common/pace_check.py $WIG/scripts/common/beats.example.json
 check "pace_check.py on the pizza demo beats" "$PY" $WIG/scripts/common/pace_check.py $WIG/examples/pizza/beats.json
 check "pace_check.py on the expenses demo beats" "$PY" $WIG/scripts/common/pace_check.py $WIG/examples/expenses/beats.json
+# The check also reads subtitles from any tool: one set passes, one rushed set and one rushed film must not.
+check "pace_check.py passes readable subtitles (.vtt)" "$PY" $WIG/scripts/common/pace_check.py $WIG/examples/captions/ok.vtt
+rejects() { local out; out=$("$PY" $WIG/scripts/common/pace_check.py "$1" 2>&1); [ $? -eq 1 ] && case $out in *"SOME BEATS FAIL"*) return 0;; esac; printf '%s\n' "$out"; return 1; }
+check "pace_check.py rejects rushed subtitles (.srt)" rejects $WIG/examples/captions/rushed.srt
+check "pace_check.py rejects the library-hold film cut to 4 s a step" rejects $WIG/examples/library-hold/beats.rushed.json
+check "pace_check.py on the library-hold film" "$PY" $WIG/scripts/common/pace_check.py $WIG/examples/library-hold/beats.json
+# --gsap puts the caller's library and the font in the page. A stand-in library is enough here; the real
+# no-network run is scripts/style-c/offline_check.py (needs Chrome).
+style_c_offline() { local E=$WIG/examples/library-hold out f
+  printf '/*! GSAP stand-in\n * @license test only\n */\nwindow.gsapStandIn=1;\n' > "$TMP/gsap.min.js"
+  out=$("$PY" $WIG/scripts/style-c/build.py $E/beats.json --src $E/style-c --out "$TMP/off" --gsap "$TMP/gsap.min.js" 2>&1) || { printf '%s\n' "$out"; return 1; }
+  f="$TMP/off/library-hold.html"
+  grep -q '@license test only' "$f" && grep -q 'window.gsapStandIn=1' "$f" || { echo "the library and its licence header are not in the page"; return 1; }
+  grep -q 'data:font/ttf;base64,' "$f" && grep -q 'SIL Open Font License' "$f" || { echo "the font or its notice is not in the page"; return 1; }
+  ! grep -qE '(src|href)="https?:' "$f" || { echo "the page still links to the web"; return 1; }
+  echo 'window.nothing=1' > "$TMP/bare.js"
+  ! "$PY" $WIG/scripts/style-c/build.py $E/beats.json --src $E/style-c --out "$TMP/off2" --gsap "$TMP/bare.js" >/dev/null 2>&1 || { echo "a library without its licence header was accepted"; return 1; }; }
+check "style C --gsap builds a page with no links to the web" style_c_offline
+
 # style_c_rebuild NAME [CSS] -> build the example's live film and compare with the published one, byte for byte.
 style_c_rebuild() {
   local name=$1 E=$WIG/examples/$1 out
@@ -52,6 +71,7 @@ style_c_rebuild() {
 }
 style_c_rebuild pizza theme.css
 style_c_rebuild expenses            # default theme, no --css
+style_c_rebuild library-hold theme.css
 
 # Style D: count the words the example film actually draws, then the reading-pace gate must pass on every shot.
 style_d_pace() { local out

@@ -1,10 +1,16 @@
 #!/usr/bin/env python3
-# Pacing gate for the caption script, run BEFORE briefing any style and again after timing changes. Input: a beats.json (see beats.example.json).
-"""Checks every beat of every film in a beats.json against the reading rule and prints the shortest loop the captions allow.
+# Reading-time check for any captioned animation or video; also the pacing gate of this skill's own films. Input: .srt, .vtt or a beats.json (see beats.example.json).
+"""Checks that every caption stays on screen long enough to read, and prints the shortest running time the captions allow.
 
+  python3 pace_check.py captions.vtt          # subtitles from any tool (.srt or .vtt): each cue is one step
   python3 pace_check.py beats.json            # the house rule (below)
   python3 pace_check.py beats.json --literal  # count every picture word, even ones the caption already says
   python3 pace_check.py beats.json --target film1=30   # also warn when the floor sum is over a loop target (seconds)
+
+A beats.json needs only {"film": {"beats": [{"caption": "...", "dur": 6.0}]}}; "title", "picture", "still" and
+"reveals" are optional. For subtitles the length of a step is the cue's end minus its start, and words drawn in the
+picture are not counted, so a pass there says less. Words are what spaces separate: Chinese, Japanese and Thai text
+is refused rather than counted wrongly. The rule asks more time than broadcast subtitles do.
 
 The rule (one definition, used by every style so switching style shows the same lengths):
   beat length >= max(4.5, (caption words + NEW picture words) / 3 + 1.5) seconds
@@ -16,8 +22,32 @@ Spacing (only when the beat lists "reveals"): the caption counts as a group of w
 group must appear >= 2.5 s after the previous group, and the last group must leave >= max(2.5, its words/3 + 1) s before the
 beat ends.
 Exit code 1 if any beat fails."""
-import json, re, sys
+import html, json, re, sys
 from pathlib import Path
+
+
+def seconds(stamp):
+    """'00:01:02,500' (SubRip) or '01:02.500' (WebVTT, settings after it ignored) as seconds."""
+    total = 0.0
+    for part in stamp.split()[0].replace(",", ".").split(":"):
+        total = total * 60 + float(part)
+    return total
+
+
+def from_cues(path):
+    """The cues of a .srt or .vtt file as one film with a beat per cue."""
+    beats = []
+    for block in re.split(r"\n[ \t]*\n", path.read_text(encoding="utf-8-sig").replace("\r\n", "\n")):
+        lines = block.strip().split("\n")
+        at = next((i for i, line in enumerate(lines) if "-->" in line), None)
+        if at is None or lines[0].startswith("NOTE"):
+            continue  # the WEBVTT header, NOTE and STYLE blocks
+        start, end = (seconds(x) for x in lines[at].split("-->"))
+        caption = html.unescape(re.sub(r"<[^>]*>|\{\\[^}]*\}", "", " ".join(lines[at + 1:]))).strip()
+        beats.append(dict(title=f"cue {len(beats) + 1}", caption=caption, dur=round(end - start, 3), still=round(end - start, 3)))
+    if not beats:
+        sys.exit(f"{path}: no cues found")
+    return {path.stem: {"title": path.name, "beats": beats}}
 
 
 def norm(tok):
@@ -43,7 +73,11 @@ def main():
         if a == "--target" and i + 1 < len(sys.argv):
             k, v = sys.argv[i + 1].split("=")
             targets[k] = float(v)
-    data = json.loads(Path(args[0]).read_text())
+    path = Path(args[0])
+    cues = path.suffix.lower() in (".srt", ".vtt")
+    data = from_cues(path) if cues else json.loads(path.read_text())
+    if any(re.search("[\u0e00-\u0e7f\u3040-\u30ff\u3400-\u9fff]", b["caption"]) for f, spec in data.items() if not f.startswith("_") for b in spec["beats"]):
+        sys.exit(f"{path}: has Chinese, Japanese or Thai text, which this check cannot count in words")
     ok_all = True
     for film, spec in data.items():
         if film.startswith("_"):
@@ -76,10 +110,10 @@ def main():
                     problems.append(f"last reveal at {rev[-1]} s leaves {dur - rev[-1]:.1f} s to read")
             ok = not problems
             ok_all &= ok
-            print(f"  {'OK  ' if ok else 'FAIL'} beat {k} {b['title']!r}: {dur:.1f} s, floor {floor:.1f} s "
+            print(f"  {'OK  ' if ok else 'FAIL'} beat {k} {b.get('title', '')!r}: {dur:.1f} s, floor {floor:.1f} s "
                   f"(caption {len(cw)} + new picture {len(new)} words){'  -- ' + '; '.join(problems) if problems else ''}")
             total += dur
-        print(f"  loop as planned: {total:.1f} s (+ a held last frame >= 1 s inside the last beat)")
+        print(f"  running time as written: {total:.1f} s" if cues else f"  loop as planned: {total:.1f} s (+ a held last frame >= 1 s inside the last beat)")
         print(f"  shortest loop the captions alone allow: {cap_floor:.1f} s; with picture words: {floor_sum:.1f} s")
         if film in targets and floor_sum > targets[film]:
             print(f"  WARNING: floor sum {floor_sum:.1f} s is over the target {targets[film]:.0f} s. Shorten the captions "
