@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "wan-huiyan-wiggle-that-diagram",
-  "description": "wiggle-that-diagram: make a \"how it works\" diagram move. A captioned, looping explainer animation for an HTML deck or report, in three styles, paced to be readable.",
+  "description": "wiggle-that-diagram: make a \"how it works\" diagram move. A captioned, looping explainer animation for an HTML deck or report, paced to be readable.",
   "owner": {
     "name": "Huiyan Wan"
   },
@@ -9,8 +9,8 @@
     {
       "name": "wiggle-that-diagram",
       "source": "./plugins/wiggle-that-diagram",
-      "description": "Make a \"how it works\" diagram move: a captioned, looping explainer animation for an HTML deck or report, in three styles (diagram clip, whiteboard, live SVG), paced to be readable, with a deck switcher that fits it on one screen. Built on huashu-art-motion.",
-      "version": "1.8.0"
+      "description": "Make a \"how it works\" diagram move: a captioned, looping explainer animation for an HTML deck or report, paced to be readable, as one live SVG file built by one agent. Whiteboard and diagram-clip styles (huashu-art-motion) on request. The reading-time check also works on .srt and .vtt subtitles.",
+      "version": "1.9.0"
     }
   ]
 }

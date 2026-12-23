@@ -1,6 +1,20 @@
 # wiggle-that-diagram demos
 
-Two made-up loop examples (below), and two style D films (`films/`).
+Two made-up loop examples (below), the front-page proof (`proof/`), and two style D films (`films/`).
+
+## The proof on the front page (`proof/`)
+
+One static diagram (`proof/library-hold-diagram.svg`, the same file as the skill's `examples/library-hold/diagram.svg`)
+and the live loop one agent made from it (`final/library-hold.html`, `proof/library-hold.gif`). Made-up names.
+From the skill folder:
+
+```bash
+E=examples/library-hold
+python3 scripts/common/pace_check.py $E/beats.json
+python3 scripts/style-c/build.py $E/beats.json --src $E/style-c --out out --css $E/style-c/theme.css
+uv run --with playwright python scripts/style-c/test_contract.py out/library-hold.html
+uv run --with playwright python scripts/style-c/gif.py out/library-hold.html --out library-hold.gif --width 960 --fps 6 --colors 64
+```
 
 ## Two data films (`films/`)
 
