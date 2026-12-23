@@ -48,6 +48,13 @@ check "pace_check.py rejects rushed subtitles (.srt)" rejects $WIG/examples/capt
 check "pace_check.py counts words in other alphabets (rushed Russian)" rejects $WIG/examples/captions/rushed-ru.srt
 check "pace_check.py rejects the library-hold film cut to 4 s a step" rejects $WIG/examples/library-hold/beats.rushed.json
 check "pace_check.py on the library-hold film" "$PY" $WIG/scripts/common/pace_check.py $WIG/examples/library-hold/beats.json
+pace_never_passes_unread() { local f="$TMP/pace"; mkdir -p "$f"
+  cp $WIG/examples/captions/rushed.srt "$f/_rushed.srt"
+  printf 'WEBVTT\n\nNOTES-1\n00:00.000 --> 00:00.500\nfar too many words to read here\n\n2\n00:01.000 --> 00:20.000\nhello there\n' > "$f/id.vtt"
+  rejects "$f/_rushed.srt" && rejects "$f/id.vtt" || return 1
+  printf '{"film":{"beats":[]}}' > "$f/none.json"
+  ! "$PY" $WIG/scripts/common/pace_check.py "$f/none.json" >/dev/null 2>&1 || { echo "a film with no beats passed"; return 1; }; }
+check "pace_check.py never passes captions it did not read" pace_never_passes_unread
 # --gsap puts the caller's library and the font in the page. A stand-in library is enough here; the real
 # no-network run is scripts/style-c/offline_check.py (needs Chrome).
 style_c_offline() { local E=$WIG/examples/library-hold out f

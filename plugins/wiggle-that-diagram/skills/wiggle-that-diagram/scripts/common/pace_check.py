@@ -9,8 +9,8 @@
 
 A beats.json needs only {"film": {"beats": [{"caption": "...", "dur": 6.0}]}}; "title", "picture", "still" and
 "reveals" are optional. For subtitles the length of a step is the cue's end minus its start, and words drawn in the
-picture are not counted, so a pass there says less. Words are what spaces separate: Chinese, Japanese and Thai text
-is refused rather than counted wrongly. The rule asks more time than broadcast subtitles do.
+picture are not counted, so a pass there says less. Words are what spaces separate: Chinese, Japanese, Thai, Lao, Burmese and Khmer
+text is refused rather than counted wrongly. The rule asks more time than broadcast subtitles do.
 
 The rule (one definition, used by every style so switching style shows the same lengths):
   beat length >= max(4.5, (caption words + NEW picture words) / 3 + 1.5) seconds
@@ -21,7 +21,7 @@ The rule (one definition, used by every style so switching style shows the same 
 Spacing (only when the beat lists "reveals"): the caption counts as a group of words shown at beat time 0; every later
 group must appear >= 2.5 s after the previous group, and the last group must leave >= max(2.5, its words/3 + 1) s before the
 beat ends.
-Exit code 1 if any beat fails."""
+Exit code 1 if any beat fails, or if there is nothing to check."""
 import html, json, re, sys
 from pathlib import Path
 
@@ -40,14 +40,15 @@ def from_cues(path):
     for block in re.split(r"\n[ \t]*\n", path.read_text(encoding="utf-8-sig").replace("\r\n", "\n")):
         lines = block.strip().split("\n")
         at = next((i for i, line in enumerate(lines) if "-->" in line), None)
-        if at is None or lines[0].startswith("NOTE"):
+        if at is None or re.match(r"NOTE(\s|$)", lines[0]):
             continue  # the WEBVTT header, NOTE and STYLE blocks
         start, end = (seconds(x) for x in lines[at].split("-->"))
         caption = html.unescape(re.sub(r"<[^>]*>|\{\\[^}]*\}", "", " ".join(lines[at + 1:]))).strip()
         beats.append(dict(title=f"cue {len(beats) + 1}", caption=caption, dur=round(end - start, 3), still=round(end - start, 3)))
     if not beats:
         sys.exit(f"{path}: no cues found")
-    return {path.stem: {"title": path.name, "beats": beats}}
+    # a film whose name starts with _ is skipped in a beats.json; a subtitle file never is
+    return {path.stem.lstrip("_") or "captions": {"title": path.name, "beats": beats}}
 
 
 def norm(tok):
@@ -76,8 +77,11 @@ def main():
     path = Path(args[0])
     cues = path.suffix.lower() in (".srt", ".vtt")
     data = from_cues(path) if cues else json.loads(path.read_text())
-    if any(re.search("[\u0e00-\u0e7f\u3040-\u30ff\u3400-\u9fff]", b["caption"]) for f, spec in data.items() if not f.startswith("_") for b in spec["beats"]):
-        sys.exit(f"{path}: has Chinese, Japanese or Thai text, which this check cannot count in words")
+    steps = [b for f, spec in data.items() if not f.startswith("_") for b in spec["beats"]]
+    if not steps:
+        sys.exit(f"{path}: no beats to check")
+    if any(re.search("[\u0e00-\u0eff\u1000-\u109f\u1780-\u17ff\u3040-\u30ff\u3400-\u9fff\uff66-\uff9f]", b["caption"]) for b in steps):
+        sys.exit(f"{path}: has Chinese, Japanese, Thai, Lao, Burmese or Khmer text, which this check cannot count in words")
     ok_all = True
     for film, spec in data.items():
         if film.startswith("_"):

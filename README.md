@@ -77,7 +77,6 @@ Most explainer animations are too fast to read and say too many things at once. 
 </tr>
 </table>
 <p align="center"><sub>Two made-up data stories, one method. Each picture is drawn from its own subject (bike docks that empty, book spines that light up), not from a template.</sub></p>
-<p align="center"><sub>Two made-up data stories, one method. Each picture is drawn from its own subject (bike docks that empty, book spines that light up), not from a template.</sub></p>
 
 ## 🎞️ Output formats
 
@@ -166,7 +165,7 @@ Start with `python3 scripts/style-d/new_film.py <folder>`; the method is in
 bash scripts/check.sh
 ```
 
-Runs on every push to `main` and every pull request (the **tests** badge above), 17 checks: every shipped script parses (JavaScript,
+Runs on every push to `main` and every pull request (the **tests** badge above), 18 checks: every shipped script parses (JavaScript,
 Python, bash), the pacing checker passes on the example caption scripts and fails on rushed ones, the live style
 rebuilds `demos/final/pizza.html`, `expenses.html` and `library-hold.html` byte for byte, `--gsap` builds a page with
 no links to the web, the long-film example passes the pacing check on the words it actually draws, and the version
