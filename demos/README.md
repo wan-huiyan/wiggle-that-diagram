@@ -6,7 +6,8 @@ Two made-up loop examples (below), the front-page proof (`proof/`), and two styl
 
 One static diagram (`proof/library-hold-diagram.svg`, the same file as the skill's `examples/library-hold/diagram.svg`)
 and the live loop one agent made from it (`final/library-hold.html`, `proof/library-hold.gif`). Made-up names.
-From the skill folder:
+The output of the runs is in the skill's
+`examples/library-hold/results.txt`. From the skill folder:
 
 ```bash
 E=examples/library-hold
