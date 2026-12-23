@@ -1,0 +1,38 @@
+{
+ "_doc": "The library-hold film with every step cut to 4 seconds: pace_check.py must reject it.",
+ "library-hold": {
+  "title": "How a library hold works",
+  "alt": "Animation in four steps. Priya asks for a book from her phone. The catalogue finds a copy on the shelf at Hill Street. A van takes the book to Elm branch, near Priya. Priya gets a message and collects it within seven days.",
+  "verdict": 4,
+  "beats": [
+   {
+    "title": "Priya asks",
+    "caption": "Priya places a hold on a book from her phone. Her own branch has no copy.",
+    "dur": 4.0,
+    "still": 3.4,
+    "picture": "Priya's phone Hold placed"
+   },
+   {
+    "title": "A copy is found",
+    "caption": "The catalogue finds a copy on the shelf at Hill Street and lists it for the morning.",
+    "dur": 4.0,
+    "still": 3.4,
+    "picture": "Hill Street shelf On pick list"
+   },
+   {
+    "title": "The van takes it",
+    "caption": "A librarian pulls the book, and the next van carries it to Priya's branch.",
+    "dur": 4.0,
+    "still": 3.4,
+    "picture": "Van"
+   },
+   {
+    "title": "Priya collects",
+    "caption": "Priya gets a message at Elm branch. The book waits seven days for her.",
+    "dur": 4.0,
+    "still": 3.4,
+    "picture": "Elm branch Ready to collect"
+   }
+  ]
+ }
+}

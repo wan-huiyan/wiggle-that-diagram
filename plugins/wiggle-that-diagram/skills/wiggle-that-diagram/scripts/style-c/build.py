@@ -1,6 +1,13 @@
 #!/usr/bin/env python3
-# Style C builder: assembles shell.html + shell.css + head.js + src/<film>.svg + src/<film>.js + tail.js into one self-contained <film>.html per film, with a pacing gate and size budget. Inputs: beats.json, src dir.
-"""python3 build.py beats.json --src src --out final [--budget 40960] [--css theme.css] [--runtime <dir with shell.html, shell.css, head.js, tail.js>]
+# Style C builder: assembles shell.html + shell.css + head.js + src/<film>.svg + src/<film>.js + tail.js into one <film>.html per film, with a pacing gate and size budget. Inputs: beats.json, src dir.
+"""python3 build.py beats.json --src src --out final [--budget 40960] [--css theme.css] [--gsap gsap.min.js]
+                  [--runtime <dir with shell.html, shell.css, head.js, tail.js>]
+
+Without --gsap the page loads GSAP from cdnjs and Outfit from Google Fonts, so it needs the network.
+--gsap puts your own copy of gsap.min.js (with its licence header) and the Outfit font inside the page, so it opens
+with no network. This skill does not ship GSAP: it has its own licence (https://gsap.com/standard-license), not MIT.
+Get version 3.12.5, the one this runtime is tested with:  npm pack gsap@3.12.5 && tar -xzf gsap-3.12.5.tgz  (package/dist/gsap.min.js)
+The budget counts the film's own code, not the library or the font.
 
 --css appends a theme file after shell.css: redefine the :root tokens there (--panel, --ink, --muted, --line, --gold, --teal,
 --cap-ink, --on-gold, ...) to match the host page. Colours inside src/<film>.svg are your own.
@@ -17,11 +24,13 @@ beat's own caption already says. Words shown in an earlier beat, or earlier in t
 If a beat in beats.json has a "picture" field, the build warns when its words differ from the SVG's words for that beat
 (pace_check.py reads the field, this build reads the SVG). Tag a label with the beat in which the camera first shows it.
 """
-import argparse, json, pathlib, re, sys, xml.etree.ElementTree as ET
+import argparse, base64, json, pathlib, re, sys, xml.etree.ElementTree as ET
 
 HERE = pathlib.Path(__file__).resolve().parent
+CDN_TAG = '<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>'
 ap = argparse.ArgumentParser(); ap.add_argument('beats'); ap.add_argument('--src', default='src'); ap.add_argument('--out', default='final')
 ap.add_argument('--budget', type=int, default=40 * 1024); ap.add_argument('--runtime', default=str(HERE)); ap.add_argument('--css', default=None)
+ap.add_argument('--gsap', default=None)
 A = ap.parse_args()
 SRC, RT, ROOT, BUDGET = pathlib.Path(A.src), pathlib.Path(A.runtime), pathlib.Path(A.out), A.budget
 ROOT.mkdir(parents=True, exist_ok=True)
@@ -40,7 +49,7 @@ def norm(tok):
 
 
 def toks(s):
-    return [norm(x) for x in s.split() if re.search(r"[A-Za-z0-9]", x)]
+    return [norm(x) for x in s.split() if any(c.isalnum() for c in x)]
 
 
 def picture_words(svg_text):
@@ -63,7 +72,27 @@ def picture_words(svg_text):
     return out, missing
 
 
+def offline(page, lib):
+    """The page with the caller's copy of GSAP and the Outfit font inside it, instead of the two links to the web."""
+    fonts = HERE.parent / "style-d" / "fonts"
+    face = "".join(f"@font-face{{font-family:Outfit;font-weight:{w};src:url(data:font/ttf;base64,"
+                   f"{base64.b64encode((fonts / f'Outfit-{n}.ttf').read_bytes()).decode()}) format('truetype')}}\n"
+                   for n, w in (("Regular", "400 500"), ("Bold", "600 700")))
+    note = "/* Outfit, Copyright 2021 The Outfit Project Authors (https://github.com/Outfitio/Outfit-Fonts), SIL Open Font License 1.1 */\n"
+    page, links = re.subn(r'<link[^>]*fonts\.(?:googleapis|gstatic)\.com[^>]*>(?:<link[^>]*fonts\.(?:googleapis|gstatic)\.com[^>]*>)?\n', "", page)
+    if not links or CDN_TAG not in page or "<style>" not in page:
+        sys.exit("--gsap: shell.html no longer has the font links, the GSAP tag or a <style> this expects")
+    return page.replace("<style>", "<style>" + note + face, 1).replace(CDN_TAG, "<script>\n" + lib + "\n</script>")
+
+
 def main():
+    lib = None
+    if A.gsap:
+        lib = pathlib.Path(A.gsap).read_text()
+        if "@license" not in lib[:600] or "GSAP" not in lib[:600]:
+            sys.exit(f"--gsap {A.gsap}: give gsap.min.js as published; it must start with GSAP's own licence header")
+        if "</script" in lib:
+            sys.exit(f"--gsap {A.gsap}: contains </script, so it cannot go inside the page")
     head = (RT / "head.js").read_text()
     tail = (RT / "tail.js").read_text()
     css = "\n".join(l for l in (RT / "shell.css").read_text().splitlines() if not l.startswith("/* Style C")) + "\n"
@@ -102,8 +131,11 @@ def main():
         page = "\n".join(l.strip() for l in page.splitlines()
                          if l.strip() and not l.strip().startswith(("// Style C", "/* Style C", "<!-- Style C")))  # drop the runtime files' header comments
         out = ROOT / f"{n}.html"
+        size = len(page.encode())  # the film's own code: the budget does not count an inlined library or font
+        if lib:
+            page = offline(page, lib)
+            print(f"{n}: GSAP and Outfit inside the page, {len(page.encode()) / 1024:.0f} KB in all")
         out.write_text(page)
-        size = len(page.encode())
         if size > BUDGET:
             ok = False
             print(f"FAIL {n}: {size} bytes > {BUDGET}")

@@ -1,13 +1,30 @@
 <h1 align="center">wiggle-that-diagram 🪱</h1>
-<p align="center"><em>A Claude Code skill that turns your diagram or your data into a short explainer people can actually read.</em></p>
+<p align="center"><em>A Claude Code skill that turns your "how it works" diagram into a short loop people can actually read.</em></p>
+
+For people who put a process diagram on a slide or in a report and are told it is too much to take in at once. Claude
+writes one caption per step, draws one looping animation in a single HTML file, and a check fails if any step is on
+screen too briefly to read.
 
 <table>
+<tr><th width="35%">The static diagram</th><th width="65%">The loop it made (<a href="https://wan-huiyan.github.io/wiggle-that-diagram/library-hold.html">open live</a>)</th></tr>
 <tr>
-<td width="50%" align="center" valign="top"><a href="https://wan-huiyan.github.io/wiggle-that-diagram/films.html"><img src="demos/films/bike-share.gif" width="100%" alt="Why the station docks run empty: a city from above at 9:00 on a weekday, three train stations with rows of bike docks, station 1's docks all empty outlines, and two blocks of office docks across a river tagged full. The caption reads: Bikes ride one way: offices fill, stations empty."/></a><br/><sub><b>Why the station docks run empty by 9:00</b> · 58 s film · <a href="https://wan-huiyan.github.io/wiggle-that-diagram/films.html">watch</a></sub></td>
-<td width="50%" align="center" valign="top"><a href="https://wan-huiyan.github.io/wiggle-that-diagram/films.html"><img src="demos/films/library.gif" width="100%" alt="What happened when a library branch closed: a padlocked branch beside three bookcases whose gold spines show the rise in loans since June, 18 at Branch A, 11 at Branch B, 2 at the farther Branch C. The caption reads: Loans rose most at the branches nearest Northgate."/></a><br/><sub><b>What happened when a branch closed</b> · 29 s film · <a href="https://wan-huiyan.github.io/wiggle-that-diagram/films.html">watch</a></sub></td>
+<td valign="middle"><img src="demos/proof/library-hold-diagram.svg" width="100%" alt="A static slide: four boxes joined by arrows. Reader places a hold, catalogue finds a copy, van takes it to the reader's branch, reader is told and collects."/></td>
+<td valign="middle"><img src="demos/proof/library-hold.gif" width="100%" alt="The same four steps as a loop. A phone places a hold; the camera moves to a shelf where one book is ringed and put on the pick list; the book rides a van down a road; it lands on a branch counter under a Ready to collect tag. A caption under the picture changes with each step."/></td>
 </tr>
 </table>
-<p align="center"><sub>Two made-up data stories, one method. Each picture is drawn from its own subject (bike docks that empty, book spines that light up), not from a template.</sub></p>
+
+A made-up example. Both the diagram and the loop were made for this page, the loop by one agent: 4 steps, 34.6 s,
+17 KB of HTML. The check
+passes these captions and rejects the same ones cut to 4 s a step:
+
+```bash
+S=plugins/wiggle-that-diagram/skills/wiggle-that-diagram
+python3 $S/scripts/common/pace_check.py $S/examples/library-hold/beats.json          # ALL OK
+python3 $S/scripts/common/pace_check.py $S/examples/library-hold/beats.rushed.json   # SOME BEATS FAIL
+```
+
+It shows that every step can be read. It has not been tested whether people understand the loop better than the
+diagram.
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/github/license/wan-huiyan/wiggle-that-diagram" alt="license"/></a>
@@ -15,10 +32,18 @@
   <a href="https://claude.com/claude-code"><img src="https://img.shields.io/badge/Claude_Code-skill-orange" alt="Claude Code skill"/></a>
 </p>
 
-> **Give Claude your diagram or your data: it finds the one point, writes the captions first, draws the story from
-> your subject's own things, and will not ship a step you cannot read or a number that does not add up.**
+<p align="center"><b><a href="#-install">Install</a></b> · <a href="https://wan-huiyan.github.io/wiggle-that-diagram/">Watch the loops live</a> · <a href="#-gallery-two-films">Gallery: two films</a></p>
 
-<p align="center"><b><a href="#-install">Install</a></b> · <a href="https://wan-huiyan.github.io/wiggle-that-diagram/">Watch the loops live</a> · <a href="https://wan-huiyan.github.io/wiggle-that-diagram/films.html">Watch the films</a></p>
+## 📏 Check any captioned animation
+
+The reading check works on its own, on an animation or video made by any tool. Give it the subtitles:
+
+```bash
+python3 scripts/common/pace_check.py captions.vtt   # or captions.srt; run from the skill folder
+```
+
+It fails every step shorter than `max(4.5 s, words / 3 + 1.5 s)`. It reads only the captions, counts
+space-separated words (so it refuses Chinese, Japanese and Thai), and asks more time than broadcast subtitles do.
 
 ## 🧭 How it works
 
@@ -41,11 +66,22 @@ Most explainer animations are too fast to read and say too many things at once. 
 | 📖 | **Readable, not flashy** | Each step holds for at least `max(4.5 s, words/3 + 1.5 s)`, counting the caption and every newly drawn word; `pace_check.py` fails any step shorter than that |
 | 🧱 | **Your subject, not a template** | Charts are built from the scene's own objects (empty docks, gold book spines), and each idea keeps one shape for the whole film |
 | ✅ | **Checks that can fail** | A pacing gate, edge-clipping checks, films that refuse to render when their drawn counts do not add up, and reviewers who check every word against the source |
-| 🎞️ | **Fits where you need it** | A loop drops into a slide or report as one self-contained file (step rail, play/pause, reduced motion); a film renders to MP4 |
+| 🎞️ | **Fits where you need it** | A loop drops into a slide or report as one HTML file (step rail, play/pause, reduced motion); a film renders to MP4 |
+
+## 🎞️ Gallery: two films
+
+<table>
+<tr>
+<td width="50%" align="center" valign="top"><a href="https://wan-huiyan.github.io/wiggle-that-diagram/films.html"><img src="demos/films/bike-share.gif" width="100%" alt="Why the station docks run empty: a city from above at 9:00 on a weekday, three train stations with rows of bike docks, station 1's docks all empty outlines, and two blocks of office docks across a river tagged full. The caption reads: Bikes ride one way: offices fill, stations empty."/></a><br/><sub><b>Why the station docks run empty by 9:00</b> · 58 s film · <a href="https://wan-huiyan.github.io/wiggle-that-diagram/films.html">watch</a></sub></td>
+<td width="50%" align="center" valign="top"><a href="https://wan-huiyan.github.io/wiggle-that-diagram/films.html"><img src="demos/films/library.gif" width="100%" alt="What happened when a library branch closed: a padlocked branch beside three bookcases whose gold spines show the rise in loans since June, 18 at Branch A, 11 at Branch B, 2 at the farther Branch C. The caption reads: Loans rose most at the branches nearest Northgate."/></a><br/><sub><b>What happened when a branch closed</b> · 29 s film · <a href="https://wan-huiyan.github.io/wiggle-that-diagram/films.html">watch</a></sub></td>
+</tr>
+</table>
+<p align="center"><sub>Two made-up data stories, one method. Each picture is drawn from its own subject (bike docks that empty, book spines that light up), not from a template.</sub></p>
 
 ## 🎞️ Output formats
 
-The format is the last choice, not the first. The same captions can be rendered as any of the three loops; the
+**The default is C**, one live loop built by one agent. A, B and D are there when you ask for them. The same captions
+can be rendered as any of the three loops; the
 [live site](https://wan-huiyan.github.io/wiggle-that-diagram/) shows both loop stories in all three, with a switcher.
 
 <p align="center">
@@ -57,7 +93,7 @@ The format is the last choice, not the first. The same captions can be rendered 
 |---|---|---|---|---|
 | **A · Diagram clip** (loop) | a clean, 3Blue1Brown-style diagram; labels stay sharp | huashu-art-motion engine → text-free video + HTML labels | [open](https://wan-huiyan.github.io/wiggle-that-diagram/expenses-diagram.html) · 435 KB | [open](https://wan-huiyan.github.io/wiggle-that-diagram/pizza-diagram.html) · 423 KB |
 | **B · Whiteboard** (loop) | someone explaining at a whiteboard, hand-lettered | huashu-art-motion's whiteboard grammar → square video | [open](https://wan-huiyan.github.io/wiggle-that-diagram/expenses-whiteboard.html) · 818 KB | [open](https://wan-huiyan.github.io/wiggle-that-diagram/pizza-whiteboard.html) · 513 KB |
-| **C · Live** (loop) | a polished product animation | inline SVG + GSAP with a virtual camera | [open](https://wan-huiyan.github.io/wiggle-that-diagram/expenses.html) · 23 KB | [open](https://wan-huiyan.github.io/wiggle-that-diagram/pizza.html) · 21 KB |
+| **C · Live** (loop, the default) | a polished product animation | inline SVG + GSAP with a virtual camera | [open](https://wan-huiyan.github.io/wiggle-that-diagram/expenses.html) · 23 KB | [open](https://wan-huiyan.github.io/wiggle-that-diagram/pizza.html) · 21 KB |
 | **D · Long film** | a 1 to 3 minute silent explainer or data story | one SVG page with a small drawing kit → MP4, 1920×1080 | [bike-share, 58 s](https://wan-huiyan.github.io/wiggle-that-diagram/films.html) · 4.2 MB | [library, 29 s](https://wan-huiyan.github.io/wiggle-that-diagram/films.html) · 1.0 MB |
 
 ## 🚀 Install
@@ -81,9 +117,12 @@ still lists it, fetched from this repo. This command keeps working:
 
 ```text
 You:    animate slide 4, the "how a claim gets approved" diagram, it's too much to take in at once
-Claude: [writes the captions first, builds the loop in all three styles with a switcher, checks every step
-         is on screen long enough to read, and drops it into the slide as one file]
+Claude: [writes the captions first, builds one live loop, checks every step is on screen long enough to
+         read, and drops it into the slide as one file]
 ```
+
+Ask for "three styles to pick from" to get all three loops and a switcher, or say "it has to work offline" to have
+the animation library and font put inside the file.
 
 ```text
 You:    make a one-minute film for the team about why our bike docks run empty by 9am
@@ -126,16 +165,21 @@ Start with `python3 scripts/style-d/new_film.py <folder>`; the method is in
 bash scripts/check.sh
 ```
 
-Runs on every push to `main` and every pull request (the **tests** badge above), 10 checks: every shipped script parses (JavaScript,
-Python, bash), the pacing checker passes on the example caption scripts, the live style rebuilds
-`demos/final/pizza.html` and `demos/final/expenses.html` byte for byte, the long-film example passes the pacing
-check on the words it actually draws, and the version agrees in all three places it is written. The browser
-contract tests (the skill's `scripts/style-*/test_contract.py`) need Chrome and are run by hand.
+Runs on every push to `main` and every pull request (the **tests** badge above), 18 checks: every shipped script parses (JavaScript,
+Python, bash), the pacing checker passes on the example caption scripts and fails on rushed ones, the live style
+rebuilds `demos/final/pizza.html`, `expenses.html` and `library-hold.html` byte for byte, `--gsap` builds a page with
+no links to the web, the long-film example passes the pacing check on the words it actually draws, and the version
+agrees in all three places it is written. The browser tests (the skill's `scripts/style-*/test_contract.py` and
+`style-c/offline_check.py`) need Chrome and are run by hand.
 
 ## 🙈 Limitations
 
 - **The video styles need tools:** `uv`, Google Chrome, ffmpeg and a copy of the
-  [huashu-art-motion](https://github.com/alchaincyf/huashu-art-motion) skill. The live style needs only Python.
+  [huashu-art-motion](https://github.com/alchaincyf/huashu-art-motion) skill. Building the live style needs only Python;
+  its browser checks need `uv` and Chrome.
+- **A live loop needs the network to play**, for the GSAP library and the font, unless it is built with `--gsap` and
+  your own copy of GSAP (the file grows from about 20 KB to about 230 KB). GSAP is not shipped here: it has its
+  [own licence](https://gsap.com/standard-license).
   The long film (style D) needs node, `uv` (Playwright) and ffmpeg, plus huashu-art-motion for the
   film gate at delivery.
 - **Video is heavy.** The four example loops in the video styles run 423 to 818 KB each, against 21 to 23 KB for the
@@ -149,7 +193,7 @@ contract tests (the skill's `scripts/style-*/test_contract.py`) need Chrome and 
 
 - **[huashu-art-motion](https://github.com/alchaincyf/huashu-art-motion)** by 花叔 (alchaincyf, MIT): the direction
   method and the rendering engine under the two video styles.
-- The long film bundles the Outfit font (OFL). The live style uses [GSAP](https://gsap.com) and the fonts [Outfit](https://fonts.google.com/specimen/Outfit) and
+- The long film bundles the Outfit font (OFL). The live style uses [GSAP](https://gsap.com) (its own licence) and the fonts [Outfit](https://fonts.google.com/specimen/Outfit) and
   [Kalam](https://fonts.google.com/specimen/Kalam) (OFL); see
   [`THIRD_PARTY_NOTICES.md`](plugins/wiggle-that-diagram/skills/wiggle-that-diagram/THIRD_PARTY_NOTICES.md).
 

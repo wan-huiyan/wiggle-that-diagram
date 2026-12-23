@@ -1,0 +1,2 @@
+/* Paper-and-green theme for the library-hold demo: redefines style C's :root tokens. */
+:root{--ink:#23332c;--muted:#5d6f66;--line:#d9e2da;--gold:#e3a93f;--teal:#2f7f6f;--green:#3f8f5e;--amber:#e3a93f;--red:#c8553d;--card:#fffdf8;--panel:#f7f5ee;--cap-ink:#23332c;--on-gold:#2b1d05}

@@ -1,0 +1,97 @@
+Output behind the numbers on the front page, Dec 2026. Commands are run from the skill folder.
+
+== python3 scripts/common/pace_check.py examples/library-hold/beats.json
+== library-hold: How a library hold works
+  OK   beat 1 'Priya asks': 8.0 s, floor 7.2 s (caption 16 + new picture 1 words)
+  OK   beat 2 'A copy is found': 9.0 s, floor 7.5 s (caption 17 + new picture 1 words)
+  OK   beat 3 'The van takes it': 8.0 s, floor 6.2 s (caption 14 + new picture 0 words)
+  OK   beat 4 'Priya collects': 9.0 s, floor 7.2 s (caption 14 + new picture 3 words)
+  loop as planned: 34.0 s (+ a held last frame >= 1 s inside the last beat)
+  shortest loop the captions alone allow: 26.3 s; with picture words: 28.0 s
+ALL OK
+
+== the same with beats.rushed.json (exit 1)
+== library-hold: How a library hold works
+  FAIL beat 1 'Priya asks': 4.0 s, floor 7.2 s (caption 16 + new picture 1 words)  -- short by 3.2 s
+  FAIL beat 2 'A copy is found': 4.0 s, floor 7.5 s (caption 17 + new picture 1 words)  -- short by 3.5 s
+  FAIL beat 3 'The van takes it': 4.0 s, floor 6.2 s (caption 14 + new picture 0 words)  -- short by 2.2 s
+  FAIL beat 4 'Priya collects': 4.0 s, floor 7.2 s (caption 14 + new picture 3 words)  -- short by 3.2 s
+  loop as planned: 16.0 s (+ a held last frame >= 1 s inside the last beat)
+  shortest loop the captions alone allow: 26.3 s; with picture words: 28.0 s
+SOME BEATS FAIL
+
+== style-c/build.py ... --css examples/library-hold/style-c/theme.css
+library-hold.html  17.0 KB  loop 34.6 s (beats 34.0 s + 0.6 s fade)
+  beat 1 Priya asks                   caption 16 + new picture  1 words -> floor  7.17 s, built  8.00 s  ok  new=['placed']
+  beat 2 A copy is found              caption 17 + new picture  1 words -> floor  7.50 s, built  9.00 s  ok  new=['pick']
+  beat 3 The van takes it             caption 14 + new picture  0 words -> floor  6.17 s, built  8.00 s  ok  new=[]
+  beat 4 Priya collects               caption 14 + new picture  3 words -> floor  7.17 s, built  9.00 s  ok  new=['ready', 'to', 'collect']
+build ok
+17363 bytes
+
+== style-c/test_contract.py on demos/final/library-hold.html
+== library-hold@1100
+  ok   anim-height arrives  (heights [723])
+  ok   iframe height = content height, no inner scroll  (iframe 723, content 723, documentElement.scrollHeight 723)
+  ok   starts paused in the deck (no autoplay)  (t 7.40 -> 7.40)
+  ok   paused poster is beat 1 with picture visible  (t=7.40)
+  ok   plays on anim-play (from the start)  (t=1.60)
+  ok   pauses on anim-pause  (1.60 -> 1.60)
+  ok   wheel -> deck-wheel  ([{"type": "deck-wheel", "dy": 60, "mode": 0}])
+  ok   keys -> deck-key  (['ArrowDown', 'PageUp', ' '])
+  ok   swipe -> deck-swipe  ([{"type": "deck-swipe", "dy": 80, "dx": 0}])
+  ok   Space on play button toggles play, not forwarded
+  ok   step rail jumps to step 3 and stays paused  (t=24.40 want 24.40)
+  ok   caption follows the step  (caption 3)
+  ok   caption font >= 16 px, no overflow  ({"fs": 19, "over": false, "capH": 54.546875, "maxP": 27.546875})
+  ok   height does not change between beats  (0 extra height messages)
+  info picture: 13-unit text renders at [16.8, 16.8, 14.3, 16.8] css px per beat
+  ok   height re-posted on resize, grows and shrinks  (1100:723 -> 360:573 -> 1100:723)
+  ok   no console errors
+== library-hold@1100-reduced
+  ok   reduced: never autoplays, ignores anim-play  (t=32.60 want 32.60)
+  ok   reduced: all captions shown as a numbered list  (4/4)
+  ok   reduced: step rail jumps between still frames  (t=7.40)
+  ok   reduced: no console errors
+== library-hold@360
+  ok   anim-height arrives  (heights [573])
+  ok   iframe height = content height, no inner scroll  (iframe 573, content 573, documentElement.scrollHeight 573)
+  ok   starts paused in the deck (no autoplay)  (t 7.40 -> 7.40)
+  ok   paused poster is beat 1 with picture visible  (t=7.40)
+  ok   plays on anim-play (from the start)  (t=1.59)
+  ok   pauses on anim-pause  (1.59 -> 1.59)
+  ok   wheel -> deck-wheel  ([{"type": "deck-wheel", "dy": 60, "mode": 0}])
+  ok   keys -> deck-key  (['ArrowDown', 'PageUp', ' '])
+  ok   swipe -> deck-swipe  ([{"type": "deck-swipe", "dy": 80, "dx": 0}])
+  ok   Space on play button toggles play, not forwarded
+  ok   step rail jumps to step 3 and stays paused  (t=24.40 want 24.40)
+  ok   caption follows the step  (caption 3)
+  ok   caption font >= 16 px, no overflow  ({"fs": 16, "over": false, "capH": 73.375, "maxP": 46.375})
+  ok   height does not change between beats  (0 extra height messages)
+  info picture: 13-unit text renders at [13, 12.7, 9, 12.7] css px per beat
+  ok   no console errors
+== library-hold@360-reduced
+  ok   reduced: never autoplays, ignores anim-play  (t=32.60 want 32.60)
+  ok   reduced: all captions shown as a numbered list  (4/4)
+  ok   reduced: step rail jumps between still frames  (t=7.40)
+  ok   reduced: no console errors
+== library-hold-timing
+  ok   every reveal waits >= 2.5 s after the previous words; last words get time to be read
+  ok   at most one quick camera move (the verdict accent)  (quick moves at []; peak pan 0.95 widths/s, peak zoom 0.14/s)
+  ok   last frame holds >= 1 s before the loop fade  (camera still for 7.20s before 34s)
+  ok   no console errors
+== library-hold-standalone
+  ok   standalone autoplays  (t=1.51)
+
+all checks passed
+
+== the same build with --gsap (gsap.min.js 3.12.5 from npm pack), then style-c/offline_check.py
+library-hold: GSAP and Outfit inside the page, 231 KB in all
+library-hold.html  17.0 KB  loop 34.6 s (beats 34.0 s + 0.6 s fade)
+build ok
+236669 bytes
+  ok   library-hold.html: asks the web for nothing
+  ok   library-hold.html: the animation plays
+  ok   library-hold.html: Outfit is loaded
+  ok   library-hold.html: no page errors
+all checks passed

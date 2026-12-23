@@ -1,6 +1,6 @@
 # Embed contract: one animation file inside a slide deck or HTML report
 
-Each animation is ONE self-contained HTML file. The host page (the deck) puts the file's text into an
+Each animation is ONE HTML file. The host page (the deck) puts the file's text into an
 `<iframe srcdoc>`, so the file must work with no URL of its own and no neighbouring files. All three styles in
 the worked example passed this contract in real Chrome at 1100 px and 360 px iframe widths.
 
@@ -29,7 +29,8 @@ the worked example passed this contract in real Chrome at 1100 px and 360 px ifr
    A Play button that works on an explicit click is acceptable. If the video cannot decode or GSAP fails to load,
    fall back to the same poster plus numbered captions.
 7. **Media inline** (base64). External loads allowed: Google Fonts and one pinned library from cdnjs
-   (GSAP 3.12.5 in the worked example). Size budgets: video styles ≤ 900 KB per file; live SVG ≤ 40 KB.
+   (GSAP 3.12.5 in the worked example), or none at all with style C's `build.py --gsap`. Size budgets: video styles
+   ≤ 900 KB per file; live SVG ≤ 40 KB of the film's own code.
 8. **Captions** ≥ 16 px at a 360 px iframe, never clipped, no sideways scroll. Text ON the picture stays short
    (labels, reasons). It came out at 10–14 px at 360 px in all three styles, so the caption must carry the meaning.
 9. **Test hook.** Expose `window.__anim` for the contract tests (each style's shape is listed in its test script's

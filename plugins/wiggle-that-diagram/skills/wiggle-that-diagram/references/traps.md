@@ -1,6 +1,6 @@
 # Traps found while building the worked example, each with its fix
 
-Sources: the three style agents' `final/NOTES.md` files and the prototype run (see SKILL.md "Worked example").
+Sources: the three style agents' `final/NOTES.md` files and the prototype run (see `three-styles.md`, "Worked example").
 Re-check machine-specific items (paths, installed tools) with `command -v` before trusting them.
 
 ## Browser and tools
@@ -85,7 +85,7 @@ Re-check machine-specific items (paths, installed tools) with `command -v` befor
   stretch without fast action" are the reading holds; leave them.
 - The blue-purple gate stayed green (0.000) on a dark navy deck; no override was needed.
 - huashu asks for an independent reviewer who watches the finished film at normal speed. None of the three builds
-  had one. Do it (see SKILL.md, step 7).
+  had one. Do it (see `three-styles.md`, step 7).
 
 ## Learned in the review rounds (worked example)
 | Trap | Fix |
