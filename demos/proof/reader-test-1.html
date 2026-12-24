@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One picture, one question</title>
+<style>
+body{margin:0;background:#fff;color:#222;font:18px/1.5 system-ui,sans-serif}
+main{max-width:960px;margin:0 auto;padding:24px 16px}
+button{font:inherit;padding:10px 22px;border-radius:8px;border:2px solid #334;background:#334;color:#fff;cursor:pointer}
+img{width:100%;height:auto;display:block}
+textarea{box-sizing:border-box;width:100%;font:inherit;padding:10px;margin:8px 0}
+.small{font-size:13px;color:#666;margin-top:40px}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<section id="start">
+  <p>You will see one picture about how a library hold works, for 36 seconds. Then it goes away and you answer one question from memory. Please do not take a screenshot or notes.</p>
+  <button id="go" type="button">Start</button>
+</section>
+<section id="view" hidden><img id="pic" alt=""><p id="left" aria-live="off"></p></section>
+<section id="ask" hidden>
+  <label for="answer"><b>You have just placed a hold on a book. What has to happen before you can take it home?</b> List the steps in order, in your own words.</label>
+  <textarea id="answer" rows="6"></textarea>
+  <button id="copy" type="button">Copy my answer</button>
+  <p id="done" role="status"></p>
+  <textarea id="out" rows="4" readonly hidden></textarea>
+</section>
+</main>
+<script>
+(() => {
+const CODE = '1', PICTURE = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NjAgNTQwIiB3aWR0aD0iOTYwIiBoZWlnaHQ9IjU0MCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJGb3VyIGJveGVzIGpvaW5lZCBieSBhcnJvd3M6IHJlYWRlciBwbGFjZXMgYSBob2xkLCBjYXRhbG9ndWUgZmluZHMgYSBjb3B5LCB2YW4gbW92ZXMgaXQgdG8gdGhlIHJlYWRlcidzIGJyYW5jaCwgcmVhZGVyIGlzIG1lc3NhZ2VkIGFuZCBjb2xsZWN0cyI+CiA8IS0tIFRoZSBpbnB1dDogYW4gb3JkaW5hcnkgc3RhdGljIGRpYWdyYW0sIG9mIHRoZSBraW5kIHRoYXQgbGFuZHMgb24gYSBzbGlkZS4gRXZlcnkgbmFtZSBpcyBtYWRlIHVwLiAtLT4KIDxyZWN0IHdpZHRoPSI5NjAiIGhlaWdodD0iNTQwIiBmaWxsPSIjZmZmZmZmIi8+CiA8ZyBmb250LWZhbWlseT0iSGVsdmV0aWNhLCBBcmlhbCwgc2Fucy1zZXJpZiIgZmlsbD0iIzIyMiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+CiAgPHRleHQgeD0iNDgwIiB5PSI5MCIgZm9udC1zaXplPSIzMCIgZm9udC13ZWlnaHQ9IjcwMCI+SG93IGEgbGlicmFyeSBob2xkIHdvcmtzPC90ZXh0PgogIDxnIGZpbGw9IiNlZWYyZjciIHN0cm9rZT0iIzQ0NSIgc3Ryb2tlLXdpZHRoPSIyIj48cmVjdCB4PSIzMCIgeT0iMjEwIiB3aWR0aD0iMTkwIiBoZWlnaHQ9IjEyMCIgcng9IjEwIi8+PHJlY3QgeD0iMjY3IiB5PSIyMTAiIHdpZHRoPSIxOTAiIGhlaWdodD0iMTIwIiByeD0iMTAiLz48cmVjdCB4PSI1MDMiIHk9IjIxMCIgd2lkdGg9IjE5MCIgaGVpZ2h0PSIxMjAiIHJ4PSIxMCIvPjxyZWN0IHg9Ijc0MCIgeT0iMjEwIiB3aWR0aD0iMTkwIiBoZWlnaHQ9IjEyMCIgcng9IjEwIi8+PC9nPgogIDxnIHN0cm9rZT0iIzQ0NSIgc3Ryb2tlLXdpZHRoPSIzIiBmaWxsPSJub25lIj48cGF0aCBkPSJNMjIyIDI3MGg0ME00NTkgMjcwaDQwTTY5NSAyNzBoNDAiLz48cGF0aCBkPSJNMjU0IDI2Mmw4IDgtOCA4TTQ5MSAyNjJsOCA4LTggOE03MjcgMjYybDggOC04IDgiLz48L2c+CiAgPGcgZm9udC1zaXplPSIxOSI+PHRleHQgeD0iMTI1IiB5PSIyNjUiPlJlYWRlciBwbGFjZXM8L3RleHQ+PHRleHQgeD0iMTI1IiB5PSIyOTAiPmEgaG9sZDwvdGV4dD48dGV4dCB4PSIzNjIiIHk9IjI2NSI+Q2F0YWxvZ3VlIGZpbmRzPC90ZXh0Pjx0ZXh0IHg9IjM2MiIgeT0iMjkwIj5hIGNvcHk8L3RleHQ+PHRleHQgeD0iNTk4IiB5PSIyNjUiPlZhbiB0YWtlcyBpdCB0byB0aGU8L3RleHQ+PHRleHQgeD0iNTk4IiB5PSIyOTAiPnJlYWRlcidzIGJyYW5jaDwvdGV4dD48dGV4dCB4PSI4MzUiIHk9IjI2NSI+UmVhZGVyIGlzIHRvbGQ8L3RleHQ+PHRleHQgeD0iODM1IiB5PSIyOTAiPmFuZCBjb2xsZWN0czwvdGV4dD48L2c+CiA8L2c+Cjwvc3ZnPgo=', ALT = "Four boxes joined by arrows: reader places a hold, catalogue finds a copy, van takes it to the reader's branch, reader is told and collects.", SECONDS = 36, $ = id => document.getElementById(id);
+$('go').onclick = () => {
+  $('start').hidden = true;
+  if (!PICTURE) { $('ask').hidden = false; $('answer').focus(); return; }
+  $('view').hidden = false;
+  $('pic').alt = ALT; $('pic').src = PICTURE;   // set only now, so the loop starts at its first step
+  const end = Date.now() + SECONDS * 1000;
+  const tick = () => {
+    const s = Math.ceil((end - Date.now()) / 1000);
+    if (s > 0) { $('left').textContent = s + ' seconds left'; setTimeout(tick, 250); return; }
+    $('view').hidden = true; $('pic').removeAttribute('src'); $('ask').hidden = false; $('answer').focus();
+  };
+  tick();
+};
+$('copy').onclick = () => {
+  const line = CODE + ' | ' + $('answer').value.replace(/\s+/g, ' ').trim();
+  $('out').value = line; $('out').hidden = false; $('out').select();
+  const say = t => { $('done').textContent = t; };
+  if (navigator.clipboard) navigator.clipboard.writeText(line).then(() => say('Copied. Paste it back to whoever sent you this.'), () => say('Copy the line below and send it back.'));
+  else say('Copy the line below and send it back.');
+};
+})();
+</script>
+</body>
+</html>

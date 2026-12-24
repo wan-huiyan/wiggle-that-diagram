@@ -17,6 +17,21 @@ uv run --with playwright python scripts/style-c/test_contract.py out/library-hol
 uv run --with playwright python scripts/style-c/gif.py out/library-hold.html --out library-hold.gif --width 960 --fps 6 --colors 64
 ```
 
+### Does the loop explain it better than the diagram? Not run yet
+
+Three files ask a person the same question: what has to happen between placing a hold and taking the book home?
+`proof/reader-test-1.html` first shows the static diagram and `proof/reader-test-2.html` the loop, each for 36 seconds, one
+full loop. `proof/reader-test-3.html` shows no picture. Each is one file, works offline and can be sent as it is.
+Nobody has taken the test, so there is no result. Rebuild the files with `python3 proof/make_reader_test.py`.
+
+1. **Whom to ask:** 15 people who have not seen this page or the pictures. Send each person one file, 5 people a file.
+2. **How to count:** each reply starts with the number of its file. Ask someone else to take the numbers off and mix the
+   replies before you score them. Give one point for each step that is there in the right order (a copy is found, it travels
+   to your branch, you are told), 0 to 3. Then put the numbers back and compare the averages.
+3. **What it can show:** with 5 people a file, only a wide gap means anything. If file 3 scores as high as the others, people can
+   guess the answer and the test says nothing about the pictures. The loop also has more pictures and words than the
+   diagram, so a win for it does not prove that the movement did it.
+
 ## Two data films (`films/`)
 
 Silent, captioned films rendered to MP4 from one SVG page each. Every figure is invented.
