@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Builds reader-test.html: one file that shows a reader the static diagram (#a) or the loop (#b) for the same
-36 seconds, then asks one question. Standard library only. Run from anywhere; --check compares instead of writing."""
+"""Builds three files that ask a reader the same question. reader-test-1.html shows the static diagram first and
+reader-test-2.html the loop, each for 36 seconds; reader-test-3.html shows no picture. A reader gets one file, so nobody
+can see the other version. Standard library only. Run from anywhere; --check compares instead of writing."""
 import base64, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-OUT = HERE / 'reader-test.html'
 
 def data(name, kind):
     return f'data:{kind};base64,' + base64.b64encode((HERE / name).read_bytes()).decode()
@@ -29,8 +29,8 @@ textarea{box-sizing:border-box;width:100%;font:inherit;padding:10px;margin:8px 0
 <body>
 <main>
 <section id="start">
-  <p>You will see one picture about how a library hold works, for 36 seconds. Then it goes away and you answer one question from memory. Please do not take a screenshot or notes.</p>
-  <button id="go" type="button">Show me the picture</button>
+  <p>@@INTRO@@</p>
+  <button id="go" type="button">Start</button>
 </section>
 <section id="view" hidden><img id="pic" alt=""><p id="left" aria-live="off"></p></section>
 <section id="ask" hidden>
@@ -40,21 +40,15 @@ textarea{box-sizing:border-box;width:100%;font:inherit;padding:10px;margin:8px 0
   <p id="done" role="status"></p>
   <textarea id="out" rows="4" readonly hidden></textarea>
 </section>
-<p class="small">Code <span id="code"></span>. Reader test: not run yet.</p>
 </main>
 <script>
 (() => {
-const PICTURES = {
-  a: ['@@STILL@@', 'Four boxes joined by arrows: reader places a hold, catalogue finds a copy, van takes it to the reader\'s branch, reader is told and collects.'],
-  b: ['@@LOOP@@', 'A loop in four steps with a caption under each: Priya asks for a book from her phone, the catalogue finds a copy on a shelf at Hill Street, a van takes it to Elm branch, Priya gets a message and collects it within seven days.']
-};
-const SECONDS = 36, $ = id => document.getElementById(id);
-const asked = location.hash.slice(1).toLowerCase();
-const v = PICTURES[asked] ? asked : (Math.random() < .5 ? 'a' : 'b');
-$('code').textContent = v.toUpperCase();
+const CODE = '@@CODE@@', PICTURE = '@@PICTURE@@', ALT = "@@ALT@@", SECONDS = 36, $ = id => document.getElementById(id);
 $('go').onclick = () => {
-  $('start').hidden = true; $('view').hidden = false;
-  $('pic').alt = PICTURES[v][1]; $('pic').src = PICTURES[v][0];   // set only now, so the loop starts at its first step
+  $('start').hidden = true;
+  if (!PICTURE) { $('ask').hidden = false; $('answer').focus(); return; }
+  $('view').hidden = false;
+  $('pic').alt = ALT; $('pic').src = PICTURE;   // set only now, so the loop starts at its first step
   const end = Date.now() + SECONDS * 1000;
   const tick = () => {
     const s = Math.ceil((end - Date.now()) / 1000);
@@ -64,7 +58,7 @@ $('go').onclick = () => {
   tick();
 };
 $('copy').onclick = () => {
-  const line = v.toUpperCase() + ' | ' + $('answer').value.replace(/\s+/g, ' ').trim();
+  const line = CODE + ' | ' + $('answer').value.replace(/\s+/g, ' ').trim();
   $('out').value = line; $('out').hidden = false; $('out').select();
   const say = t => { $('done').textContent = t; };
   if (navigator.clipboard) navigator.clipboard.writeText(line).then(() => say('Copied. Paste it back to whoever sent you this.'), () => say('Copy the line below and send it back.'));
@@ -76,9 +70,31 @@ $('copy').onclick = () => {
 </html>
 """
 
+SEE = ('You will see one picture about how a library hold works, for 36 seconds. Then it goes away and you answer one '
+       'question from memory. Please do not take a screenshot or notes.')
+VERSIONS = {
+    '1': (SEE, 'library-hold-diagram.svg', 'image/svg+xml',
+          "Four boxes joined by arrows: reader places a hold, catalogue finds a copy, van takes it to the reader's branch, "
+          'reader is told and collects.'),
+    '2': (SEE, 'library-hold.gif', 'image/gif',
+          'A loop in four steps with a caption under each: Priya asks for a book from her phone, the catalogue finds a copy '
+          'on a shelf at Hill Street, a van takes it to Elm branch, Priya gets a message and collects it within seven days.'),
+    '3': ('One question about how a library hold works. Please answer it without looking anything up.', None, None, ''),
+}
+
+def build(code):
+    intro, name, kind, alt = VERSIONS[code]
+    page = PAGE
+    for mark, text in (('INTRO', intro), ('CODE', code), ('PICTURE', data(name, kind) if name else ''), ('ALT', alt)):
+        page = page.replace(f'@@{mark}@@', text)
+    return page
+
 if __name__ == '__main__':
-    page = PAGE.replace('@@STILL@@', data('library-hold-diagram.svg', 'image/svg+xml')).replace('@@LOOP@@', data('library-hold.gif', 'image/gif'))
-    if sys.argv[1:] == ['--check']:
-        sys.exit(0 if OUT.is_file() and OUT.read_text(encoding='utf-8') == page else 'reader-test.html is out of date: run demos/proof/make_reader_test.py')
-    OUT.write_text(page, encoding='utf-8')
-    print(f'{OUT.name}: {OUT.stat().st_size // 1024} KB')
+    for code in VERSIONS:
+        out, page = HERE / f'reader-test-{code}.html', build(code)
+        if sys.argv[1:] == ['--check']:
+            if not out.is_file() or out.read_text(encoding='utf-8') != page:
+                sys.exit(f'{out.name} is out of date: run demos/proof/make_reader_test.py')
+        else:
+            out.write_text(page, encoding='utf-8')
+            print(f'{out.name}: {out.stat().st_size // 1024} KB')
