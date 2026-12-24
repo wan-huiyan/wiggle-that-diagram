@@ -91,6 +91,8 @@ style_d_pace() { local out
 }
 style_d_pace
 
+check "the reader test page matches the diagram and the loop it embeds" "$PY" demos/proof/make_reader_test.py --check
+
 # The version lives in three places; they must agree.
 versions() { "$PY" - <<'PY'
 import json, re, sys

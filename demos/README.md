@@ -17,6 +17,17 @@ uv run --with playwright python scripts/style-c/test_contract.py out/library-hol
 uv run --with playwright python scripts/style-c/gif.py out/library-hold.html --out library-hold.gif --width 960 --fps 6 --colors 64
 ```
 
+### Does the loop help a reader? Not run yet
+
+`proof/reader-test.html` shows one person the static diagram (`#a`) or the loop (`#b`) for 36 seconds, one full loop, then
+asks what has to happen between placing a hold and taking the book home. It is one file, works offline and can be sent as it is.
+Nobody has taken it, so there is no result. Rebuild it with `python3 proof/make_reader_test.py`.
+
+1. **Whom to ask:** 10 people who have not seen this page or the pictures; send 5 the file opened with `#a` and 5 with `#b`, one version each.
+2. **How to count:** for each reply, count how many of three steps are there in the right order (a copy is found, it travels to your branch, you are told), 0 to 3; compare the two averages and how many of each 5 got all three. With 5 a side only a wide gap means anything.
+
+If a link with `#a` or `#b` cannot be sent (a file attachment drops it), open it without: it picks one at random and shows the letter.
+
 ## Two data films (`films/`)
 
 Silent, captioned films rendered to MP4 from one SVG page each. Every figure is invented.
