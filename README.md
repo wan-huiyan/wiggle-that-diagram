@@ -32,7 +32,7 @@ diagram.
   <a href="https://claude.com/claude-code"><img src="https://img.shields.io/badge/Claude_Code-skill-orange" alt="Claude Code skill"/></a>
 </p>
 
-<p align="center"><b><a href="#-install">Install</a></b> · <a href="https://wan-huiyan.github.io/wiggle-that-diagram/">Watch the loops live</a> · <a href="#-gallery-two-films">Gallery: two films</a></p>
+<p align="center"><b><a href="#-install">Install</a></b> · <a href="https://wan-huiyan.github.io/wiggle-that-diagram/">Watch the loops live</a> · <a href="#%EF%B8%8F-gallery-two-films">Gallery: two films</a></p>
 
 ## 📏 Check any captioned animation
 
